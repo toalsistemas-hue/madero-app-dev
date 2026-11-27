@@ -6,8 +6,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="FabTracker">
-<meta name="application-name" content="FabTracker">
+<meta name="apple-mobile-web-app-title" content="Madero">
+<meta name="application-name" content="Madero">
 <meta name="theme-color" content="#060e18">
 <meta name="description" content="FabTracker — Seguimiento de línea de producción Madero Equipos">
 <link rel="manifest" href="manifest.json">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <!-- Ícono estándar -->
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>FabTracker App v2.99</title>
+<title>Madero</title>
 
 <!-- MSAL Browser -->
 
@@ -39,6 +39,101 @@ body{background:#0d1117;color:#c9d1d9;font-family:'DM Sans',-apple-system,BlinkM
   --aaccent:#00b4d8;--aaccent2:#0077a8;--agreen:#22c55e;--ayellow:#f59e0b;
   --ared:#ef4444;--apurple:#a855f7;--aorange:#f97316;
 }
+/* ─── TEMA CLARO (colores institucionales) ─── */
+html[data-theme="claro"]{
+  --bg:#f5f7f9;--card:#ffffff;--hover:#eef3f8;--border:#d7dee6;--border2:#e2e8ef;
+  --text:#1b2733;--dim:#5a6b7b;--muted:#8094a6;
+  --accent:#00528b;--accent-l:#00528b;--green:#007a33;--yellow:#b8860b;
+  --red:#cf3333;--purple:#6b46c1;--orange:#c96a1e;
+  --abg:#eef2f6;--asurface:#ffffff;--acard:#ffffff;--aborder:rgba(0,0,0,.12);
+  --atext:#1b2733;--adim:#5a6b7b;--amuted:#8094a6;
+  --aaccent:#00528b;--aaccent2:#00406e;--agreen:#007a33;--ayellow:#b8860b;
+  --ared:#cf3333;--apurple:#6b46c1;--aorange:#c96a1e;
+}
+html[data-theme="claro"] body{ background:#eef2f6; color:var(--text); }
+/* Launcher (menú) en tema claro — usa colores en línea, por eso se sobreescriben puntualmente */
+html[data-theme="claro"] #app-launcher{ background:#eef2f6 !important; color:#1b2733 !important; }
+html[data-theme="claro"] #app-launcher [style*="color:#e6edf3"]{ color:#1b2733 !important; }
+html[data-theme="claro"] #app-launcher [style*="color:#8b949e"]{ color:#5a6b7b !important; }
+html[data-theme="claro"] #app-launcher [style*="color:#58a6ff"]{ color:#00528b !important; }
+html[data-theme="claro"] #app-launcher [style*="rgba(255,255,255,.05)"]{ background:#ffffff !important; border-color:#d7dee6 !important; }
+html[data-theme="claro"] #app-launcher [style*="rgba(255,255,255,.09)"]{ background:#ffffff !important; border-color:#d7dee6 !important; }
+html[data-theme="claro"] #app-launcher [style*="rgba(255, 255, 255, 0.09)"],
+html[data-theme="claro"] #app-launcher [style*="rgba(255, 255, 255, 0.05)"]{ background:#ffffff !important; border-color:#d7dee6 !important; }
+html[data-theme="claro"] #app-launcher [style*="rgba(255,255,255,.1)"]{ border-color:#d7dee6 !important; color:#5a6b7b !important; }
+html[data-theme="claro"] #app-tema-btn{ background:#ffffff !important; border-color:#d7dee6 !important; color:#00528b !important; }
+/* ─── FabTracker (app shell) en tema claro ─── */
+html[data-theme="claro"] #app-shell-mobile{ background:#eef2f6; }
+html[data-theme="claro"] .app-hdr{ background:#ffffff !important; border-bottom-color:#d7dee6 !important; }
+html[data-theme="claro"] .app-hdr-title{ color:#1b2733 !important; }
+html[data-theme="claro"] .app-bnav{ background:#ffffff !important; border-top-color:#d7dee6 !important; }
+html[data-theme="claro"] .app-rp{ border-color:#d7dee6 !important; }
+html[data-theme="claro"] .app-ds{ background:#ffffff !important; border-color:#d7dee6 !important; }
+html[data-theme="claro"] .app-ofc{ background:#ffffff !important; border-bottom-color:#d7dee6 !important; }
+html[data-theme="claro"] .app-ops-panel{ border-top-color:#d7dee6 !important; }
+html[data-theme="claro"] .app-sa-card{ border-color:#d7dee6 !important; }
+html[data-theme="claro"] .app-sc{ background:#ffffff !important; border-color:#d7dee6 !important; }
+html[data-theme="claro"] .app-fnode{ border-color:#d7dee6 !important; }
+html[data-theme="claro"] .app-fnode-pending{ background:#f0f3f7 !important; }
+html[data-theme="claro"] .app-fi, html[data-theme="claro"] .app-fsel{ background:#ffffff !important; border-color:#d7dee6 !important; }
+html[data-theme="claro"] .app-ms, html[data-theme="claro"] .app-confirm-box{ background:#ffffff !important; border-color:#d7dee6 !important; }
+html[data-theme="claro"] .app-prio-normal, html[data-theme="claro"] .app-c-est{ background:#eef2f6 !important; }
+html[data-theme="claro"] .app-xbtn, html[data-theme="claro"] .app-mv-btn, html[data-theme="claro"] .app-add-op-btn{ border-color:#d7dee6 !important; }
+/* Estilos en línea con rgba blancas → hacerlas visibles en claro (app + monitor) */
+html[data-theme="claro"] #app-shell-mobile [style*="rgba(255,255,255,.05)"],
+html[data-theme="claro"] #app-shell-mobile [style*="rgba(255,255,255,.04)"],
+html[data-theme="claro"] #monitor-screen [style*="rgba(255,255,255,.05)"]{ background:#ffffff !important; }
+html[data-theme="claro"] #app-shell-mobile [style*="rgba(255,255,255,.03)"]{ background:#f6f8fa !important; }
+html[data-theme="claro"] #app-shell-mobile [style*="rgba(255,255,255,.12)"],
+html[data-theme="claro"] #app-shell-mobile [style*="rgba(255,255,255,.1)"],
+html[data-theme="claro"] #app-shell-mobile [style*="rgba(255,255,255,.08)"],
+html[data-theme="claro"] #monitor-screen [style*="rgba(255,255,255,.1)"]{ border-color:#d7dee6 !important; }
+/* Encabezados de tablas (reporte por estación) */
+html[data-theme="claro"] #app-shell-mobile thead,
+html[data-theme="claro"] #app-shell-mobile th{ background:#00528b !important; color:#ffffff !important; }
+/* ─── Monitor de Producción en tema claro (base) ─── */
+html[data-theme="claro"] #monitor-screen{ background:#eef2f6 !important; color:#1b2733 !important; }
+html[data-theme="claro"] #monitor-screen [style*="#0a0f1a"],
+html[data-theme="claro"] #monitor-screen [style*="#0d1117"],
+html[data-theme="claro"] #monitor-screen [style*="#111820"],
+html[data-theme="claro"] #monitor-screen [style*="#16202b"]{ background:#ffffff !important; }
+/* HOY: tarjetas de operación desplegadas (.opr) en claro */
+html[data-theme="claro"] .opr{ background:#ffffff !important; border-color:#d7dee6 !important; }
+/* Paneles/dropdowns oscuros en línea dentro de la app → claros (p. ej. filtro de estaciones del reporte) */
+html[data-theme="claro"] #app-shell-mobile [style*="#0d1117"],
+html[data-theme="claro"] #app-shell-mobile [style*="#161b22"],
+html[data-theme="claro"] #app-shell-mobile [style*="#1a2332"],
+html[data-theme="claro"] #app-shell-mobile [style*="#1a1a1a"],
+html[data-theme="claro"] #app-shell-mobile [style*="#111820"],
+html[data-theme="claro"] #app-shell-mobile [style*="#16202b"]{ background:#ffffff !important; }
+html[data-theme="claro"] #app-shell-mobile [style*="color:#8b949e"],
+html[data-theme="claro"] #app-shell-mobile [style*="color:#c9d1d9"],
+html[data-theme="claro"] #app-shell-mobile [style*="color:#e6edf3"],
+html[data-theme="claro"] #app-shell-mobile [style*="color:#adbac7"]{ color:#1b2733 !important; }
+/* Monitor: textos claros → oscuros, fondos/chips oscuros → claros */
+html[data-theme="claro"] #monitor-screen [style*="color:#e6edf3"],
+html[data-theme="claro"] #monitor-screen [style*="color:#c9d1d9"],
+html[data-theme="claro"] #monitor-screen [style*="color:#dde8f0"],
+html[data-theme="claro"] #monitor-screen [style*="color:#adbac7"]{ color:#1b2733 !important; }
+html[data-theme="claro"] #monitor-screen [style*="color:#8b949e"],
+html[data-theme="claro"] #monitor-screen [style*="color:#6e7681"]{ color:#5a6b7b !important; }
+html[data-theme="claro"] #monitor-screen [style*="#1a2332"],
+html[data-theme="claro"] #monitor-screen [style*="#161b22"],
+html[data-theme="claro"] #monitor-screen [style*="#1a1a1a"]{ background:#ffffff !important; }
+html[data-theme="claro"] #monitor-screen [style*="rgba(255,255,255,.06)"],
+html[data-theme="claro"] #monitor-screen [style*="rgba(255,255,255,.05)"]{ background:#eef2f6 !important; }
+html[data-theme="claro"] #monitor-screen [style*="rgba(255,255,255,.12)"]{ border-color:#d7dee6 !important; }
+/* Menús/dropdowns que se montan por id (fuera del shell): forzarlos claros por id */
+html[data-theme="claro"] #app-gear-menu,
+html[data-theme="claro"] #monitor-gear-menu,
+html[data-theme="claro"] #ar-ms-est-panel,
+html[data-theme="claro"] #ar-ms-status-panel{ background:#ffffff !important; border:1px solid #d7dee6 !important; color:#1b2733 !important; }
+html[data-theme="claro"] #app-gear-menu *,
+html[data-theme="claro"] #monitor-gear-menu *,
+html[data-theme="claro"] #ar-ms-est-panel *,
+html[data-theme="claro"] #ar-ms-status-panel *{ color:#1b2733 !important; }
+/* Barra de filtros del Monitor (fondo negro fijo) */
+html[data-theme="claro"] #monitor-filter-bar{ background:#ffffff !important; border-bottom-color:#d7dee6 !important; }
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:"Archivo",sans-serif;background:#060e18;color:var(--text);min-height:100vh;overflow:hidden;}
 
@@ -848,8 +943,12 @@ tr:last-child td{border-bottom:none;}
         <div id="launcher-user" style="font-size:.7rem;color:#8b949e;"></div>
       </div>
     </div>
-    <button onclick="appGearLogout()" style="background:transparent;border:1px solid rgba(255,255,255,.1);
-            color:#8b949e;padding:5px 12px;border-radius:6px;font-size:.7rem;cursor:pointer;">Salir</button>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button id="app-tema-btn" onclick="appToggleTema()" style="background:transparent;border:1px solid rgba(255,255,255,.1);
+              color:#8b949e;padding:5px 12px;border-radius:6px;font-size:.7rem;cursor:pointer;">☀️ Claro</button>
+      <button onclick="appGearLogout()" style="background:transparent;border:1px solid rgba(255,255,255,.1);
+              color:#8b949e;padding:5px 12px;border-radius:6px;font-size:.7rem;cursor:pointer;">Salir</button>
+    </div>
   </div>
 
   <!-- Bienvenida -->
@@ -898,7 +997,7 @@ tr:last-child td{border-bottom:none;}
   <div class="app-hdr">
     <div class="app-hdr-brand">
       <div class="app-hdr-logo" onclick="_onAvatarTap()" style="cursor:pointer;user-select:none;">FM</div>
-      <div><div class="app-hdr-title">FabTracker</div><div class="app-hdr-sub" id="app-role-sub">Supervisor de Línea</div></div>
+      <div><div class="app-hdr-title">Madero</div><div class="app-hdr-sub" id="app-role-sub">Supervisor de Línea</div></div>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
       <div class="app-role-pills">
@@ -2522,6 +2621,30 @@ async function appRenderLauncher() {
     pantallas = APP_PANTALLAS_FALLBACK;
   }
 
+  // Garantías móvil: para administradores, añadir el acceso aunque no esté en su puesto (para pruebas/soporte).
+  // Para el técnico, agrégala como pantalla en FT_PantallasMovil y asígnala a su puesto móvil.
+  try{
+    if(APP_USER_PROFILE && APP_USER_PROFILE.esAdmin && !pantallas.some(function(p){ return (p.PantallaID||p.pantallaID)==='Garantias'; })){
+      pantallas = pantallas.concat([{ PantallaID:'Garantias', Nombre:'Garantías', Icono_App:'🛡️', Descripcion:'Seguimiento de garantías (técnico)', Color:'#00528b' }]);
+    }
+  }catch(_g){}
+  try{
+    if(APP_USER_PROFILE && APP_USER_PROFILE.esAdmin && !pantallas.some(function(p){ return (p.PantallaID||p.pantallaID)==='TicketsIngenieria'; })){
+      pantallas = pantallas.concat([{ PantallaID:'TicketsIngenieria', Nombre:'Tickets', Icono_App:'🛠️', Descripcion:'Tickets de Ingeniería (técnico)', Color:'#00528b' }]);
+    }
+    if(APP_USER_PROFILE && APP_USER_PROFILE.esAdmin && !pantallas.some(function(p){ return (p.PantallaID||p.pantallaID)==='SolicitarTicket'; })){
+      pantallas = pantallas.concat([{ PantallaID:'SolicitarTicket', Nombre:'Solicitar Ticket', Icono_App:'📝', Descripcion:'Levantar un ticket a Ingeniería', Color:'#1565C0' }]);
+    }
+  }catch(_t){}
+  try{
+    if(APP_USER_PROFILE && APP_USER_PROFILE.esAdmin && !pantallas.some(function(p){ return (p.PantallaID||p.pantallaID)==='TicketsIyD'; })){
+      pantallas = pantallas.concat([{ PantallaID:'TicketsIyD', Nombre:'Tickets I+D', Icono_App:'🔬', Descripcion:'Tickets de I+D (técnico)', Color:'#00528b' }]);
+    }
+    if(APP_USER_PROFILE && APP_USER_PROFILE.esAdmin && !pantallas.some(function(p){ return (p.PantallaID||p.pantallaID)==='SolicitarTicketIyD'; })){
+      pantallas = pantallas.concat([{ PantallaID:'SolicitarTicketIyD', Nombre:'Solicitar Ticket I+D', Icono_App:'📝', Descripcion:'Levantar un ticket a I+D', Color:'#1565C0' }]);
+    }
+  }catch(_i){}
+
   if (loading) loading.style.display = 'none';
   if (!grid) return;
 
@@ -2545,6 +2668,46 @@ async function appRenderLauncher() {
   }).join('');
 }
 
+// ─── Tema claro/oscuro en la app móvil ───
+window._appTema = 'oscuro';
+function appAplicarTema(t){
+  t=(t==='claro')?'claro':'oscuro';
+  window._appTema=t;
+  try{ if(t==='claro') document.documentElement.setAttribute('data-theme','claro'); else document.documentElement.removeAttribute('data-theme'); }catch(e){}
+  try{ var ifr=document.getElementById('gar-mobile-iframe'); if(ifr&&ifr.contentWindow) ifr.contentWindow.postMessage({type:'SET_THEME',tema:t},'*'); }catch(e){}
+  try{ var _tif=document.getElementById('tkt-mobile-iframe'); if(_tif&&_tif.contentWindow) _tif.contentWindow.postMessage({type:'SET_THEME',tema:t},'*'); }catch(e){}
+  try{ var _sif=document.getElementById('stk-mobile-iframe'); if(_sif&&_sif.contentWindow) _sif.contentWindow.postMessage({type:'SET_THEME',tema:t},'*'); }catch(e){}
+  try{ var _iif=document.getElementById('idt-mobile-iframe'); if(_iif&&_iif.contentWindow) _iif.contentWindow.postMessage({type:'SET_THEME',tema:t},'*'); }catch(e){}
+  try{ var _siif=document.getElementById('sidt-mobile-iframe'); if(_siif&&_siif.contentWindow) _siif.contentWindow.postMessage({type:'SET_THEME',tema:t},'*'); }catch(e){}
+  var b=document.getElementById('app-tema-btn'); if(b) b.textContent=(t==='claro'?'🌙 Oscuro':'☀️ Claro');
+}
+async function appGuardarTema(t){
+  appAplicarTema(t);
+  try{ localStorage.setItem('app_tema', t); }catch(e){}
+  try{
+    if(APP_USER_PROFILE && APP_USER_PROFILE._spItemId){
+      var sid=await appGetSiteId();
+      await appGraphPatch('sites/'+sid+'/lists/Usuarios/items/'+APP_USER_PROFILE._spItemId+'/fields', { TemaPreferido: t });
+      APP_USER_PROFILE.tema=t;
+    }
+  }catch(e){ console.warn('[Tema] no se pudo guardar en perfil:', e.message); }
+}
+function appToggleTema(){ appGuardarTema(window._appTema==='claro'?'oscuro':'claro'); }
+// Pre-aplicar desde localStorage lo antes posible (evita parpadeo)
+(function(){ try{ var t=localStorage.getItem('app_tema'); if(t==='claro') appAplicarTema('claro'); }catch(e){} })();
+
+// Overlay de carga reutilizable (FabTracker/otros) mientras se bajan los datos.
+function _appShowLoading(msg){
+  var o=document.getElementById('app-loading-ov');
+  if(!o){ o=document.createElement('div'); o.id='app-loading-ov';
+    o.style.cssText='position:fixed;inset:0;z-index:1000001;background:rgba(6,14,24,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#e6edf3;font-family:Arial,Helvetica,sans-serif;';
+    o.innerHTML='<div style="width:40px;height:40px;border:3px solid rgba(255,255,255,.2);border-top-color:#1565C0;border-radius:50%;animation:appspin 1s linear infinite;"></div><div id="app-loading-msg" style="font-size:.9rem;"></div><style>@keyframes appspin{to{transform:rotate(360deg)}}</style>';
+    document.body.appendChild(o);
+  } else { o.style.display='flex'; }
+  var m=document.getElementById('app-loading-msg'); if(m) m.textContent=msg||'Cargando…';
+}
+function _appHideLoading(){ var o=document.getElementById('app-loading-ov'); if(o) o.style.display='none'; }
+
 function appLaunchPantalla(pantallaID) {
   // Puesto combinado "Sup_Pro / Monitor": exigir el PIN del Monitor para entrar a FabTracker
   // (evita que un operador del Monitor entre a FabTracker al reabrir la app).
@@ -2563,13 +2726,40 @@ function appLaunchPantalla(pantallaID) {
       APP.role = APP_USER_PROFILE.role || 'readonly';
     }
     if (typeof applyAppUserProfile === 'function') applyAppUserProfile();
-    if (typeof renderApp === 'function') renderApp();
+    if (!window._appDatosCargados) {
+      // Primera entrada a FabTracker: cargar datos ahora (no al ingresar a la app).
+      _appShowLoading('Cargando Fabricaciones…');
+      appLoadDataFromSP().then(function(){
+        window._appDatosCargados = true;
+        try {
+          (DB.activeOFs||[]).forEach(function(aof){
+            var hasActive=(aof.ops||[]).some(function(op){ return op.status==='running'||op.status==='paused'||op.status==='validating'; });
+            if(hasActive) APP.expanded[aof.of_sap]=true;
+          });
+        } catch(e){}
+        if (typeof fabMobileInit === 'function') fabMobileInit();
+        else if (typeof renderApp === 'function') renderApp();
+        if (typeof startSPPolling === 'function') startSPPolling();
+        _appHideLoading();
+      }).catch(function(){ _appHideLoading(); if (typeof renderApp === 'function') renderApp(); });
+    } else {
+      if (typeof renderApp === 'function') renderApp();
+    }
     return;
   }
   if (pantallaID === 'MonitorEstacion') {
-    monitorInit();
+    _appShowLoading('Cargando Monitor…');
+    Promise.resolve(monitorInit()).then(function(){ _appHideLoading(); }).catch(function(){ _appHideLoading(); });
     return;
   }
+  if (pantallaID === 'Garantias') {
+    garMobileOpen();
+    return;
+  }
+  if (pantallaID === 'TicketsIngenieria') { tktMobileOpen('ing'); return; }
+  if (pantallaID === 'SolicitarTicket') { tktMobileOpen('solicitar'); return; }
+  if (pantallaID === 'TicketsIyD') { idtMobileOpen('ing'); return; }
+  if (pantallaID === 'SolicitarTicketIyD') { idtMobileOpen('solicitar'); return; }
   // Futuras pantallas se manejarán aquí
   alert('Módulo "' + pantallaID + '" próximamente.');
 }
@@ -2832,38 +3022,19 @@ function sqAddOF(of_sap){
 }
 
 // Sync op.cola numbers from queue position
+// Numeración consecutiva de cola AL VUELO (sin FT_Cola_Estacion):
+// por antigüedad de OF (orden en activeOFs) y luego secuencia de operación.
 function sqSyncColaNumbers(){
-  // Assigns op.cola as a RELATIVE rank (1,2,3...) per station queue.
-  // First sorts the queue by _colaPos (absolute SP position) so the rank is stable
-  // regardless of how the queue was populated (sqAddOF, sqPurge, etc.)
-  STATIONS.forEach(function(st){
-    var q = sqGetQueue(st);
-    // Sort queue by _colaPos so rank assignment is always based on SP order
-    q.sort(function(a, b){
-      var aof_a = DB.activeOFs.find(function(x){ return x.of_sap===a.of_sap; });
-      var aof_b = DB.activeOFs.find(function(x){ return x.of_sap===b.of_sap; });
-      var op_a = aof_a ? aof_a.ops.find(function(o){ return o.id===a.op_id; }) : null;
-      var op_b = aof_b ? aof_b.ops.find(function(o){ return o.id===b.op_id; }) : null;
-      // Active ops always first, then sort by _colaPos
-      var isRunA = op_a && (op_a.status==='running'||op_a.status==='paused'||op_a.status==='validating');
-      var isRunB = op_b && (op_b.status==='running'||op_b.status==='paused'||op_b.status==='validating');
-      if (isRunA && !isRunB) return -1;
-      if (!isRunA && isRunB) return 1;
-      var pa = (op_a && op_a._colaPos > 0) ? op_a._colaPos : 9999;
-      var pb = (op_b && op_b._colaPos > 0) ? op_b._colaPos : 9999;
-      return pa - pb;
-    });
-    // Now assign sequential ranks
-    var rank = 1;
-    q.forEach(function(item){
-      var aof = DB.activeOFs.find(function(a){ return a.of_sap===item.of_sap; });
-      if (!aof) return;
-      var op = aof.ops.find(function(o){ return o.id===item.op_id; });
-      if (!op) return;
-      if (op.status==='running'||op.status==='paused'||op.status==='validating'||op.status==='op_concluded'||op.status==='done'){
-        op.cola = null;
-      } else if (op.status==='pending'||op.status==='retrabajo'){
-        op.cola = rank++;
+  var counters={};
+  (DB.activeOFs||[]).forEach(function(aof){
+    var ops=(aof.ops||[]).slice().sort(function(a,b){return (a.secuencia||0)-(b.secuencia||0);});
+    ops.forEach(function(op){
+      if(op.status==='pending'||op.status==='retrabajo'){
+        var st=op.estacion||'';
+        counters[st]=(counters[st]||0)+1;
+        op.cola=counters[st];
+      } else {
+        op.cola=null;
       }
     });
   });
@@ -7747,6 +7918,19 @@ var appToken = null;
 var appSiteId = null;
 var appCurrentUser = null;
 
+// Normaliza el correo de la cuenta MSAL, incluyendo invitados B2B (#EXT#).
+// Ej: juanperez_gmail.com#EXT#@maderoequipos.com  →  juanperez@gmail.com
+function appEmailFromAccount(account) {
+  var raw = ((account && account.username) || '').toLowerCase();
+  var email = raw;
+  if (raw.indexOf('#ext#') >= 0) {
+    var sinExt = raw.split('#ext#')[0];
+    var lastUnderscore = sinExt.lastIndexOf('_');
+    if (lastUnderscore > 0) email = sinExt.substring(0, lastUnderscore) + '@' + sinExt.substring(lastUnderscore + 1);
+  }
+  return email;
+}
+
 // Detect if running on HTTP (non-secure) — affects MSAL PKCE
 var APP_IS_SECURE = window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
@@ -7927,7 +8111,7 @@ async function appInitMsal() {
       loginDbg('Login redirect OK: ' + redirect.account.username);
       appToken = redirect.accessToken;
       appCurrentUser = {
-        email:  redirect.account.username.toLowerCase(),
+        email:  appEmailFromAccount(redirect.account),
         nombre: redirect.account.name || redirect.account.username
       };
       await appLoginSuccess();
@@ -7958,7 +8142,7 @@ async function appInitMsal() {
           loginDbg('Silent token OK: ' + silent.account.username);
           appToken = silent.accessToken;
           appCurrentUser = {
-            email:  silent.account.username.toLowerCase(),
+            email:  appEmailFromAccount(silent.account),
             nombre: silent.account.name || silent.account.username
           };
           await appLoginSuccess();
@@ -7993,10 +8177,12 @@ async function appLoginSuccess() {
   document.getElementById('app-login-status').textContent = '';
   // Initialize SP connection
   try { await appGetSiteId(); } catch(e) { console.warn('appGetSiteId:', e.message); }
-  await appLoadDataFromSP();
+  // Cargar SOLO el perfil del usuario (necesario para el menú). Los datos pesados de
+  // FabTracker (OFs, operaciones, cola…) se cargan al abrir esa pantalla, para que el
+  // menú aparezca de inmediato y no haya que esperar la descarga completa al ingresar.
   try {
     await appLoadUserProfile();
-    console.log('[appLoginSuccess] Profile loaded:', 
+    console.log('[appLoginSuccess] Profile loaded:',
       APP_USER_PROFILE ? (APP_USER_PROFILE.nombre + ' | role:' + APP_USER_PROFILE.role + ' | roles:' + JSON.stringify(APP_USER_PROFILE.roles)) : 'NULL');
   } catch(e) {
     console.warn('Profile load error:', e.message);
@@ -8014,17 +8200,16 @@ async function appLoginSuccess() {
       };
     }
   }
-  // Auto-expand OFs with active operations
-  DB.activeOFs.forEach(function(aof){
-    var hasActive = aof.ops.some(function(op){
-      return op.status==='running' || op.status==='paused' || op.status==='validating';
-    });
-    if(hasActive) APP.expanded[aof.of_sap] = true;
-  });
-  fabMobileInit();
-  // Show launcher — it will auto-skip to FabTracker if only 1 pantalla
+  // Aplicar tema: prioridad localStorage (este dispositivo); si no, la preferencia del perfil (web).
+  try{
+    var _lt=localStorage.getItem('app_tema');
+    if(_lt){ appAplicarTema(_lt); }
+    else if(APP_USER_PROFILE && APP_USER_PROFILE.tema){ appAplicarTema(APP_USER_PROFILE.tema); try{localStorage.setItem('app_tema',APP_USER_PROFILE.tema);}catch(e){} }
+  }catch(e){}
+  // Mostrar el menú de inmediato (los datos se cargan al entrar a cada pantalla).
   await appShowLauncher();
-  if (typeof startSPPolling === 'function') startSPPolling();
+  appInitBackHandler();
+  appCargarFotoUsuario();
 }
 
 async function appDoLogin() {
@@ -8251,6 +8436,282 @@ async function appGetSiteId() {
 }
 
 // ═══════════════════════════════════════════════════════════════════
+// GARANTÍAS MÓVIL — pantalla embebida (iframe garantias.html) + escaneo QR
+// Reutiliza toda la lógica de la pantalla web mediante el puente SP_BRIDGE.
+// ═══════════════════════════════════════════════════════════════════
+window.addEventListener('message', async function(e){
+  var d=e.data||{};
+  // Identidad para el iframe de Garantías (lo pide al cargar con GAR_READY)
+  if(d.type==='GAR_READY'){
+    try{ if(typeof _appHideLoading==='function') _appHideLoading(); }catch(_){}
+    // Enviar el tema actual al iframe para que coincida con la app
+    try{ if(e.source) e.source.postMessage({type:'SET_THEME', tema:(window._appTema||'oscuro')}, '*'); }catch(_){}
+    try{
+      if(e.source) e.source.postMessage({
+        type:'SGD_AUTH',
+        user:{
+          nombre:(APP_USER_PROFILE&&APP_USER_PROFILE.nombre)||'',
+          correo:(APP_USER_PROFILE&&(APP_USER_PROFILE.email||APP_USER_PROFILE.usuario))||'',
+          puesto:(APP_USER_PROFILE&&APP_USER_PROFILE.puesto)||'',
+          esAdmin:!!(APP_USER_PROFILE&&APP_USER_PROFILE.esAdmin)
+        },
+        nivel:'completo',
+        isDemoMode:false
+      },'*');
+    }catch(_){}
+    return;
+  }
+  if(d.type==='TKT_READY'){
+    try{ if(typeof _appHideLoading==='function') _appHideLoading(); }catch(_){}
+    try{ if(e.source) e.source.postMessage({type:'SET_THEME', tema:(window._appTema||'oscuro')}, '*'); }catch(_){}
+    try{
+      if(e.source) e.source.postMessage({
+        type:'SGD_AUTH',
+        user:{
+          nombre:(APP_USER_PROFILE&&APP_USER_PROFILE.nombre)||'',
+          correo:(APP_USER_PROFILE&&(APP_USER_PROFILE.email||APP_USER_PROFILE.usuario))||'',
+          puesto:(APP_USER_PROFILE&&APP_USER_PROFILE.puesto)||'',
+          esAdmin:!!(APP_USER_PROFILE&&APP_USER_PROFILE.esAdmin)
+        },
+        nivel:'completo',
+        isDemoMode:false
+      },'*');
+    }catch(_){}
+    return;
+  }
+  if(d.type==='IDT_READY'){
+    try{ if(typeof _appHideLoading==='function') _appHideLoading(); }catch(_){}
+    try{ if(e.source) e.source.postMessage({type:'SET_THEME', tema:(window._appTema||'oscuro')}, '*'); }catch(_){}
+    try{
+      if(e.source) e.source.postMessage({
+        type:'SGD_AUTH',
+        user:{
+          nombre:(APP_USER_PROFILE&&APP_USER_PROFILE.nombre)||'',
+          correo:(APP_USER_PROFILE&&(APP_USER_PROFILE.email||APP_USER_PROFILE.usuario))||'',
+          puesto:(APP_USER_PROFILE&&APP_USER_PROFILE.puesto)||'',
+          esAdmin:!!(APP_USER_PROFILE&&APP_USER_PROFILE.esAdmin)
+        },
+        nivel:'completo',
+        isDemoMode:false
+      },'*');
+    }catch(_){}
+    return;
+  }
+  if(d.type!=='SP_BRIDGE_REQUEST') return;
+  var callId=d.callId, op=d.op, args=d.args||{};
+  function reply(error,result){ try{ if(e.source) e.source.postMessage({type:'SP_BRIDGE_RESPONSE',callId:callId,error:error||null,result:(result!==undefined?result:null)},'*'); }catch(_){}}
+  try{
+    var sid;
+    if(op==='list'){
+      sid=await appGetSiteId();
+      var qp=args.queryParams||'$expand=fields&$top=2000';
+      var r=await appGraphGet('sites/'+sid+'/lists/'+args.lista+'/items?'+qp);
+      reply(null,{value:(r&&r.value)?r.value:[]});
+    } else if(op==='create'){
+      sid=await appGetSiteId();
+      var cr=await appGraphPost('sites/'+sid+'/lists/'+args.lista+'/items',{fields:args.fields});
+      var nid=(cr&&cr.id!==undefined)?cr.id:((cr&&cr.ID!==undefined)?cr.ID:null);
+      reply(null,{id:nid,raw:cr});
+    } else if(op==='update'){
+      sid=await appGetSiteId();
+      await appGraphPatch('sites/'+sid+'/lists/'+args.lista+'/items/'+args.itemId+'/fields',args.fields);
+      reply(null,{ok:true});
+    } else if(op==='delete'){
+      sid=await appGetSiteId();
+      await appGraphDelete('sites/'+sid+'/lists/'+args.lista+'/items/'+args.itemId);
+      reply(null,{ok:true});
+    } else if(op==='uploadAttachment'){
+      sid=await appGetSiteId(); var tok=await appGetToken();
+      var bytes=Uint8Array.from(atob(args.contentBase64||''),function(c){return c.charCodeAt(0);});
+      var path=args.carpeta+'/'+args.itemId+'/'+encodeURIComponent(args.fileName);
+      var up=await fetch('https://graph.microsoft.com/v1.0/sites/'+sid+'/drive/root:/'+path+':/content',{method:'PUT',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/octet-stream'},body:bytes});
+      if(!up.ok){ reply('upload_'+up.status,null); return; }
+      reply(null, await up.json());
+    } else if(op==='getFileBase64'){
+      sid=await appGetSiteId(); var tokF=await appGetToken();
+      var _tu=args.shareUrl; var _turl=_tu?('https://graph.microsoft.com/v1.0/shares/u!'+btoa(unescape(encodeURIComponent(_tu))).replace(/=+$/,'').replace(/\//g,'_').replace(/\+/g,'-')+'/driveItem/content'):('https://graph.microsoft.com/v1.0/sites/'+sid+'/drive/items/'+encodeURIComponent(args.driveId)+'/content'); var resF=await fetch(_turl,{headers:{Authorization:'Bearer '+tokF}});
+      if(!resF.ok){ reply('file_'+resF.status,null); return; }
+      var bufF=await resF.arrayBuffer(); var bytesF=new Uint8Array(bufF),binF='',CH=0x8000;
+      for(var iF=0;iF<bytesF.length;iF+=CH){ binF+=String.fromCharCode.apply(null,bytesF.subarray(iF,iF+CH)); }
+      reply(null,{base64:btoa(binF),mime:(resF.headers.get('content-type')||'application/octet-stream')});
+    } else if(op==='usuariosConAcceso'){
+      reply(null,{value:[]});
+    } else {
+      reply('op_desconocida:'+op,null);
+    }
+  }catch(err){ reply(String(err&&err.message?err.message:err),null); }
+});
+
+function garMobileOpen(){
+  var ov=document.getElementById('gar-mobile-overlay');
+  if(!ov){
+    // Primera apertura: creamos el iframe y mostramos el spinner (se oculta con GAR_READY).
+    _appShowLoading('Cargando Garantías…');
+    ov=document.createElement('div'); ov.id='gar-mobile-overlay';
+    ov.style.cssText='position:fixed;inset:0;z-index:700;background:#0b1220;display:flex;flex-direction:column;';
+    ov.innerHTML=''+
+      '<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#00528b;color:#fff;flex:0 0 auto;">'+
+        '<button onclick="garMobileClose()" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 10px;font-size:1rem;cursor:pointer;">‹ Volver</button>'+
+        '<div style="flex:1;"></div>'+
+        '<button onclick="garScanOpen()" style="background:#ffffff;color:#00528b;border:none;border-radius:8px;padding:6px 12px;font-weight:700;font-size:.85rem;cursor:pointer;">📷 Escanear folio</button>'+
+      '</div>'+
+      '<iframe id="gar-mobile-iframe" src="garantias.html" style="flex:1;width:100%;border:0;background:#fff;"></iframe>';
+    document.body.appendChild(ov);
+  } else {
+    // Reapertura: el iframe ya está cargado, solo mostramos el overlay (sin spinner).
+    ov.style.display='flex';
+    if(typeof _appHideLoading==='function') _appHideLoading();
+  }
+}
+function garMobileClose(){ var ov=document.getElementById('gar-mobile-overlay'); if(ov) ov.style.display='none'; var l=document.getElementById('app-launcher'); if(l) l.style.display='flex'; }
+
+// ── TICKETS DE INGENIERÍA MÓVIL ──
+function tktMobileOpen(modo){
+  var esSol=(modo==='solicitar');
+  var oid=esSol?'stk-mobile-overlay':'tkt-mobile-overlay';
+  var iid=esSol?'stk-mobile-iframe':'tkt-mobile-iframe';
+  var titulo=esSol?'Solicitar Ticket':'Tickets de Ingeniería';
+  var src=esSol?'tickets-ingenieria.html?modo=solicitar':'tickets-ingenieria.html';
+  var ov=document.getElementById(oid);
+  if(!ov){
+    _appShowLoading('Cargando '+(esSol?'Solicitar Ticket':'Tickets')+'…');
+    ov=document.createElement('div'); ov.id=oid;
+    ov.style.cssText='position:fixed;inset:0;z-index:700;background:#0b1220;display:flex;flex-direction:column;';
+    ov.innerHTML=''+
+      '<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#00528b;color:#fff;flex:0 0 auto;">'+
+        '<button onclick="tktMobileClose(\''+(esSol?'solicitar':'ing')+'\')" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 10px;font-size:1rem;cursor:pointer;">‹ Volver</button>'+
+        '<div style="flex:1;font-weight:700;font-size:.95rem;">'+titulo+'</div>'+
+      '</div>'+
+      '<iframe id="'+iid+'" src="'+src+'" style="flex:1;width:100%;border:0;background:#fff;"></iframe>';
+    document.body.appendChild(ov);
+  } else {
+    ov.style.display='flex';
+    if(typeof _appHideLoading==='function') _appHideLoading();
+  }
+}
+function tktMobileClose(modo){ var esSol=(modo==='solicitar'); var ov=document.getElementById(esSol?'stk-mobile-overlay':'tkt-mobile-overlay'); if(ov) ov.style.display='none'; var l=document.getElementById('app-launcher'); if(l) l.style.display='flex'; }
+
+// ── TICKETS I+D MÓVIL ──
+function idtMobileOpen(modo){
+  var esSol=(modo==='solicitar');
+  var oid=esSol?'sidt-mobile-overlay':'idt-mobile-overlay';
+  var iid=esSol?'sidt-mobile-iframe':'idt-mobile-iframe';
+  var titulo=esSol?'Solicitar Ticket I+D':'Tickets I+D';
+  var src=esSol?'tickets-id.html?modo=solicitar':'tickets-id.html';
+  var ov=document.getElementById(oid);
+  if(!ov){
+    _appShowLoading('Cargando '+(esSol?'Solicitar Ticket I+D':'Tickets I+D')+'…');
+    ov=document.createElement('div'); ov.id=oid;
+    ov.style.cssText='position:fixed;inset:0;z-index:700;background:#0b1220;display:flex;flex-direction:column;';
+    ov.innerHTML=''+
+      '<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#00528b;color:#fff;flex:0 0 auto;">'+
+        '<button onclick="idtMobileClose(\''+(esSol?'solicitar':'ing')+'\')" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 10px;font-size:1rem;cursor:pointer;">‹ Volver</button>'+
+        '<div style="flex:1;font-weight:700;font-size:.95rem;">'+titulo+'</div>'+
+      '</div>'+
+      '<iframe id="'+iid+'" src="'+src+'" style="flex:1;width:100%;border:0;background:#fff;"></iframe>';
+    document.body.appendChild(ov);
+  } else {
+    ov.style.display='flex';
+    if(typeof _appHideLoading==='function') _appHideLoading();
+  }
+}
+function idtMobileClose(modo){ var esSol=(modo==='solicitar'); var ov=document.getElementById(esSol?'sidt-mobile-overlay':'idt-mobile-overlay'); if(ov) ov.style.display='none'; var l=document.getElementById('app-launcher'); if(l) l.style.display='flex'; }
+
+// ── Botón ATRÁS de Android: navegar DENTRO de la app en vez de salir y perder la sesión ──
+// Al estar todas las pantallas en un mismo archivo, el back del teléfono descargaba la página
+// (volvía a Microsoft). Interceptamos con el History API: back cierra el modal/overlay o vuelve
+// al menú; en el menú se mantiene dentro de la app (el usuario cierra con el botón de inicio).
+window._appBackReady=false;
+function appInitBackHandler(){
+  if(window._appBackReady) return; window._appBackReady=true;
+  try{ history.pushState({app:'base'},'',location.href); }catch(e){}
+  window.addEventListener('popstate', function(){
+    try{
+      // 1) Modal de escaneo abierto → cerrarlo
+      if(document.getElementById('gar-scan-modal')){ if(typeof garScanClose==='function') garScanClose(); history.pushState({app:'x'},''); return; }
+      if(document.getElementById('ft-scan-modal')){ if(typeof ftScanClose==='function') ftScanClose(); history.pushState({app:'x'},''); return; }
+      if(document.getElementById('mon-scan-modal')){ if(typeof monitorScanClose==='function') monitorScanClose(); history.pushState({app:'x'},''); return; }
+      // 2) Overlay de Garantías abierto → cerrarlo
+      var gov=document.getElementById('gar-mobile-overlay');
+      if(gov && gov.style.display!=='none'){ garMobileClose(); history.pushState({app:'x'},''); return; }
+      var tov=document.getElementById('tkt-mobile-overlay');
+      if(tov && tov.style.display!=='none'){ tktMobileClose('ing'); history.pushState({app:'x'},''); return; }
+      var sov=document.getElementById('stk-mobile-overlay');
+      if(sov && sov.style.display!=='none'){ tktMobileClose('solicitar'); history.pushState({app:'x'},''); return; }
+      var iov=document.getElementById('idt-mobile-overlay');
+      if(iov && iov.style.display!=='none'){ idtMobileClose('ing'); history.pushState({app:'x'},''); return; }
+      var siov=document.getElementById('sidt-mobile-overlay');
+      if(siov && siov.style.display!=='none'){ idtMobileClose('solicitar'); history.pushState({app:'x'},''); return; }
+      // 3) En FabTracker o Monitor → volver al menú
+      var shell=document.getElementById('app-shell-mobile');
+      var mon=document.getElementById('monitor-screen');
+      var launcher=document.getElementById('app-launcher');
+      var inShell=shell && getComputedStyle(shell).display!=='none';
+      var inMon=mon && getComputedStyle(mon).display!=='none';
+      if(inShell||inMon){
+        try{ if(typeof _spPollTimer!=='undefined' && _spPollTimer){ clearInterval(_spPollTimer); _spPollTimer=null; } }catch(e){}
+        if(shell) shell.style.display='none';
+        if(mon) mon.style.display='none';
+        if(launcher) launcher.style.display='flex';
+        history.pushState({app:'x'},''); return;
+      }
+    }catch(e){}
+    // 4) En el menú → mantener dentro de la app (re-empujar estado)
+    try{ history.pushState({app:'base'},''); }catch(e){}
+  });
+}
+
+// Foto de perfil del usuario (Microsoft Graph) en el menú y en el encabezado de FabTracker.
+async function appCargarFotoUsuario(){
+  try{
+    var tok=await appGetToken(); if(!tok) return;
+    var r=await fetch('https://graph.microsoft.com/v1.0/me/photo/$value',{headers:{Authorization:'Bearer '+tok}});
+    if(!r.ok) return;
+    var b=await r.blob(); if(!b||!b.size) return;
+    var url=URL.createObjectURL(b);
+    var logo=document.getElementById('launcher-logo');
+    if(logo){ logo.innerHTML='<img src="'+url+'" alt="Foto" style="width:100%;height:100%;object-fit:cover;display:block;">'; logo.style.borderRadius='9px'; logo.style.overflow='hidden'; }
+    var hdr=document.querySelector('.app-hdr-logo');
+    if(hdr){ hdr.innerHTML='<img src="'+url+'" alt="Foto" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;">'; }
+  }catch(e){}
+}
+
+var _garScanner=null;
+function garScanOpen(){
+  function go(){
+    var ex=document.getElementById('gar-scan-modal'); if(ex) ex.remove();
+    var d=document.createElement('div'); d.id='gar-scan-modal';
+    d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:760;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;';
+    d.innerHTML='<div style="width:min(360px,94vw);">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">'+
+        '<div style="font-weight:700;font-size:1rem;color:#fff;">📷 Escanear folio de garantía</div>'+
+        '<button onclick="garScanClose()" style="background:none;border:none;color:#8b949e;font-size:1.4rem;cursor:pointer;line-height:1;">✕</button>'+
+      '</div>'+
+      '<div id="gar-scan-reader" style="width:100%;border-radius:12px;overflow:hidden;background:#000;min-height:230px;"></div>'+
+      '<div id="gar-scan-msg" style="color:#8b949e;font-size:.8rem;text-align:center;margin-top:10px;min-height:18px;">Apunta la cámara al QR del folio</div>'+
+    '</div>';
+    document.body.appendChild(d);
+    try{
+      _garScanner=new Html5Qrcode("gar-scan-reader");
+      _garScanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},
+        function(txt){ garScanHandle(txt); },
+        function(){}
+      ).catch(function(e){ var m=document.getElementById('gar-scan-msg'); if(m){ m.style.color='#f59e0b'; m.textContent='No se pudo abrir la cámara: '+(e&&e.message||e); } });
+    }catch(e){ var m2=document.getElementById('gar-scan-msg'); if(m2){ m2.style.color='#f59e0b'; m2.textContent='No se pudo iniciar el escáner: '+e.message; } }
+  }
+  if(window.Html5Qrcode){ go(); }
+  else{ var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js'; s.onload=go; s.onerror=function(){ alert('No se pudo cargar el escáner QR.'); }; document.head.appendChild(s); }
+}
+function garScanClose(){ try{ if(_garScanner){ _garScanner.stop().then(function(){ try{_garScanner.clear();}catch(e){} _garScanner=null; }).catch(function(){ _garScanner=null; }); } }catch(e){ _garScanner=null; } var m=document.getElementById('gar-scan-modal'); if(m) m.remove(); }
+function garScanHandle(txt){
+  var folio=String(txt||'').trim();
+  if(!folio) return;
+  garScanClose();
+  var ifr=document.getElementById('gar-mobile-iframe');
+  if(ifr && ifr.contentWindow){ try{ ifr.contentWindow.postMessage({type:'GAR_OPEN_FOLIO', folio:folio},'*'); }catch(e){} }
+}
+
+// ═══════════════════════════════════════════════════════════════════
 // PROXY VIA POWER AUTOMATE — App Móvil
 // Mismas URLs que el portal — los Flows son genéricos por lista
 // ═══════════════════════════════════════════════════════════════════
@@ -8363,10 +8824,10 @@ async function _appLoadDataFromSP_impl() {
     // Use flow for all lists — Graph list names differ from display names in this tenant
     const [ofsRes, opsRes, tecRes, estRes, colaRes, stStatusRes, timersRes, tplRes, catalogRes] = await Promise.all([
       appFlowGet('FT_OrdenesFabricacion', 2000).catch(emptyFn),
-      appFlowGet('FT_Operaciones', 5000).catch(emptyFn),
+      appFlowGet('FT_Operaciones', 15000).catch(emptyFn),
       appFlowGet('FT_Tecnicos', 200).catch(emptyFn),
       appFlowGet('FT_Estaciones', 100).catch(emptyFn),
-      appFlowGet('FT_Cola_Estacion', 5000).catch(emptyFn),
+      appFlowGet('FT_Cola_Estacion', 15000).catch(emptyFn),
       appFlowGet('FT_Status_Estacion', 100).catch(emptyFn),
       appFlowGet('FT_Timers', 2000).catch(emptyFn),
       appFlowGet('FT_Plantillas_Operaciones', 500).catch(emptyFn),
@@ -9064,7 +9525,7 @@ async function appSaveOpToSP(of_sap, opId) {
     if (!op._spId || op._spId === 'null') {
       // Buscar en SP via Flow (fetch-all + filter JS)
       try {
-        var existing = await appFlowGet('FT_Operaciones', 5000);
+        var existing = await appFlowGet('FT_Operaciones', 15000);
         var existMatch = (existing.value||[]).find(function(item){
           return item.fields && item.fields.Op_ID === opId && item.fields.OF_SAP === of_sap;
         });
@@ -9700,6 +10161,8 @@ async function appLoadUserProfile() {
       esAdmin:    pIsAdmin,
       puestoMovilID: null,
       canal_ntfy:    null,
+      tema:       uFields.TemaPreferido || '',
+      _spItemId:  userItem.id,
     };
 
     // 6. Enrich from FT_UsuariosMovil — canal ntfy + puesto móvil
@@ -10275,6 +10738,9 @@ async function monitorInit() {
     monitorGoConfig();
   } else {
     monitorRender();
+    // Carga INMEDIATA de datos (si no, el primer tick del polling tarda ~10s y se ve
+    // "Sin operaciones activas"). El spinner se mantiene hasta que esto termina.
+    try { await appLoadDataFromSP(); _MON._lastFull=Date.now(); _MON._lastLight=Date.now(); monitorRender(); } catch(e) { console.warn('[Monitor] carga inicial:', e.message); }
     monitorStartPolling();
     // Inicializar pantalla de reposo e idle watchdog
     monitorInitSleepScreen();
@@ -10511,7 +10977,7 @@ async function appRptLoad(){
   var ct=document.getElementById('ar-content'); if(ct)ct.style.display='none';
   try{
     var emptyFn=function(){return{value:[]};};
-    var res=await Promise.all([appFlowGet('FT_OrdenesFabricacion',2000).catch(emptyFn),appFlowGet('FT_Operaciones',5000).catch(emptyFn)]);
+    var res=await Promise.all([appFlowGet('FT_OrdenesFabricacion',2000).catch(emptyFn),appFlowGet('FT_Operaciones',15000).catch(emptyFn)]);
     _arData.ofs=(res[0].value||[]).map(function(i){var f=i.fields||i;return{of_sap:f.OF_SAP||f.Title||'',pedido:f.Numero_Pedido||f.Pedido||'',cliente:f.Cliente||'',articulo:f.Numero_Articulo||'',descripcion:f.Descripcion_Articulo||'',cantidad:parseFloat(String(f.Cantidad||'').replace(',','.'))||0,status:f.Status||'Sin programar',fecha_prog:(String(f.Fecha_Programacion||'')).split('T')[0],fecha_entrega:(String(f.Fecha_Entrega||'')).split('T')[0]};}).filter(function(of){var s=(of.status||'').toLowerCase();return s!=='cerrado'&&s!=='pedido cancelado'&&s!=='cerrada';});
     _arData.ops=(res[1].value||[]).map(function(i){var f=i.fields||i;var ayRaw=f.Ayudantes_JSON||f.Ayudantes||'';var ay=ayRaw?String(ayRaw).split(',').map(function(s){return s.trim();}).filter(Boolean):[];return{of_sap:f.OF_SAP||'',op_id:f.Op_ID||'',nombre:f.Nombre||f.Title||'',estacion:f.Estacion||'',tecnico:f.Tecnico||'',ayudantes:ay,status:f.Status||'pending',fecha_inicio_real:f.Fecha_Inicio||'',fecha_fin_real:f.Fecha_Fin||'',qty_total:parseInt(f.Qty_Total||0)||0,qty_ok:parseInt(f.Qty_OK||0)||0,secuencia:parseInt(f.Secuencia||0)||0};});
     _arData.loaded=true;
@@ -11601,7 +12067,7 @@ function monitorRenderOp(of, op, hideActions) {
     }
   }
 
-  var borderColor = isRunning ? '#22c55e' : isConcluded ? '#f59e0b' : isValidating ? '#a78bfa' : isPaused ? '#f59e0b' : 'rgba(255,255,255,.06)';
+  var borderColor = isRunning ? '#22c55e' : isConcluded ? '#f59e0b' : isValidating ? '#a78bfa' : isPaused ? '#f59e0b' : 'rgba(140,155,170,.35)';
 
   var card = '<div style="background:#0d1117;border:1px solid '+borderColor+';border-radius:10px;';
   card += 'padding:12px;margin-bottom:8px;">';
@@ -18579,7 +19045,7 @@ async function spPollCheck() {
 // Lightweight reload — only refresh ops without rebuilding DB.ofs
 async function appReloadOpsFromSP() {
   try {
-    var opsRes = await appFlowGet('FT_Operaciones', 5000);
+    var opsRes = await appFlowGet('FT_Operaciones', 15000);
     // Deduplicar: priorizar por status (running>paused>done>pending), luego ID mayor
     var statusPrioR = {running:6, op_concluded:5, paused:4, validating:3, done:2, pending:1};
     var rawOpsR = (opsRes.value||[]).map(function(i){
@@ -18752,7 +19218,7 @@ async function appReloadOpsFromSP() {
     window._colaReloadCount = (window._colaReloadCount||0) + 1;
     var _shouldReloadCola = (window._colaReloadCount % 3 === 1); // 1, 4, 7... (every 3 cycles)
     if (_shouldReloadCola) try {
-      var colaEstRes = await appFlowGet('FT_Cola_Estacion', 5000);
+      var colaEstRes = await appFlowGet('FT_Cola_Estacion', 15000);
       // Build posicion map: Op_ID → {posicion, spId}
       var _posMap = {};
       (colaEstRes.value||[]).forEach(function(item){

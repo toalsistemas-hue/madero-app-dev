@@ -61,6 +61,12 @@ html[data-theme="claro"] {
   --purple:       #5a4a86;
   --purple-dim:   rgba(90,74,134,0.10);
 }
+/* La tarjeta de inicio de sesión siempre es oscura → texto claro en ambos temas */
+html[data-theme="claro"] .login-brand-name,
+html[data-theme="claro"] .login-title{ color:#eef4fb; }
+html[data-theme="claro"] .login-brand-sub,
+html[data-theme="claro"] .login-sub{ color:#9fb6cf; }
+html[data-theme="claro"] .login-version{ color:#7a93ad; }
 /* En tema claro, íconos/emojis del menú sin color (monocromáticos) */
 html[data-theme="claro"] .nav-icon,
 html[data-theme="claro"] .nav-mod-icon,
@@ -71,7 +77,7 @@ html[data-theme="claro"] #sidebar{ background:#00528b; border-right-color:#00407
 html[data-theme="claro"] .sidebar-brand{ border-bottom-color:rgba(255,255,255,.18); }
 html[data-theme="claro"] .sidebar-brand-text{ color:#fff; }
 html[data-theme="claro"] .sidebar-brand-sub{ color:rgba(255,255,255,.72); }
-html[data-theme="claro"] .sidebar-icon{ background:#fff; filter:grayscale(1); }
+html[data-theme="claro"] .sidebar-icon{ background:#fff; }
 html[data-theme="claro"] .sidebar-section-label{ color:rgba(255,255,255,.58); }
 html[data-theme="claro"] .nav-item,
 html[data-theme="claro"] .nav-modulo-header,
@@ -95,6 +101,49 @@ html[data-theme="claro"] .welcome-title{ color:#fff; }
 html[data-theme="claro"] .welcome-sub{ color:rgba(255,255,255,.85); }
 html[data-theme="claro"] .welcome-puesto{ color:rgba(255,255,255,.72); }
 html[data-theme="claro"] .welcome-avatar{ background:#fff; color:#00528b; }
+
+/* ===== TEMA CLARO: Fabricaciones (FabTracker) ===== */
+html[data-theme="claro"] #page-Fabricaciones{
+  --bg:#ffffff; --card:#f5f7f9; --hover:#e9eef3; --border:#d7dee6; --border2:#e2e8f0;
+  --text:#1b2733; --dim:#5a6b7b; --muted:#8a97a5;
+  --accent:#00528b; --accent-l:#00528b; --green:#007a33; --yellow:#9a7400; --red:#b4303a; --purple:#5a4a86; --orange:#b5760b;
+  --abg:#ffffff; --asurface:#f5f7f9; --acard:#ffffff; --aborder:#d7dee6;
+  --atext:#1b2733; --adim:#5a6b7b; --amuted:#8a97a5; --aaccent:#00528b; --aaccent2:#004074;
+}
+/* Barra lateral interna en azul */
+html[data-theme="claro"] #page-Fabricaciones .sidebar{ background:#00528b; border-right-color:#004074; }
+html[data-theme="claro"] #page-Fabricaciones .sb-brand{ border-bottom-color:rgba(255,255,255,.2); }
+html[data-theme="claro"] #page-Fabricaciones .sb-title{ color:#fff; }
+html[data-theme="claro"] #page-Fabricaciones .sb-sub,
+html[data-theme="claro"] #page-Fabricaciones .sb-section{ color:rgba(255,255,255,.7); }
+html[data-theme="claro"] #page-Fabricaciones .sb-item{ color:rgba(255,255,255,.85); }
+html[data-theme="claro"] #page-Fabricaciones .sb-item:hover{ background:rgba(255,255,255,.12); color:#fff; }
+html[data-theme="claro"] #page-Fabricaciones .sb-item.active{ background:rgba(255,255,255,.2); color:#fff; }
+html[data-theme="claro"] #page-Fabricaciones .sb-logo{ background:#fff; color:#00528b; }
+/* Pestañas y pills */
+html[data-theme="claro"] #page-Fabricaciones .ft-tab-btn{ background:#eef2f6; border-color:#d7dee6; color:var(--text); }
+html[data-theme="claro"] #page-Fabricaciones .ft-tab-btn.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
+html[data-theme="claro"] #page-Fabricaciones .coord-nav-pill{ background:#eef2f6; border-color:#d7dee6; color:var(--text); }
+html[data-theme="claro"] #page-Fabricaciones .coord-nav-pill:hover{ background:#e3e9ef; color:var(--text); }
+html[data-theme="claro"] #page-Fabricaciones .coord-nav-pill.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
+html[data-theme="claro"] #page-Fabricaciones .btn-primary{ background:var(--accent); color:#fff; border-color:var(--accent); }
+/* Barra superior de sub-navegación y encabezados de tabla */
+html[data-theme="claro"] #coord-topbar{ background:#eef3f8!important; border-bottom-color:#d7dee6!important; }
+html[data-theme="claro"] #page-Fabricaciones th{ background:#00528b!important; color:#fff!important; border-bottom-color:#004074!important; }
+html[data-theme="claro"] #page-Fabricaciones tr:hover td{ background:#eef3f8!important; }
+html[data-theme="claro"] #page-Fabricaciones .rpt-table th{ background:#00528b!important; color:#fff!important; }
+html[data-theme="claro"] #page-Fabricaciones .rpt-table tr:hover td{ background:#eef3f8!important; }
+html[data-theme="claro"] #page-Fabricaciones .rpt-section{ border-color:#d7dee6; }
+html[data-theme="claro"] #page-Fabricaciones .rpt-section-hdr{ background:#eef3f8; border-bottom-color:#d7dee6; }
+html[data-theme="claro"] #page-Fabricaciones .ftab-btn{ background:#eef2f6; border-color:#d7dee6; color:var(--text); }
+/* Modales de Fabricaciones: fondo sólido (evita transparencia) */
+html[data-theme="claro"] .coord-modal-box{ background:#ffffff; border-color:#d7dee6; }
+html[data-theme="claro"] .coord-modal-bg{ background:rgba(0,0,0,.45); }
+/* Filas de las listas de Administración (Artículos, Operaciones, Técnicos, Estaciones) */
+html[data-theme="claro"] #ft-art-list > div,
+html[data-theme="claro"] #ft-op-list > div,
+html[data-theme="claro"] #ft-tecnicos-list > div,
+html[data-theme="claro"] #ft-estaciones-list > div{ background:#ffffff!important; border-color:#d7dee6!important; }
 
 * { margin:0; padding:0; box-sizing:border-box; }
 body { font-family:\'Inter\',sans-serif; background:var(--bg); color:var(--text); display:flex; min-height:100vh; }
@@ -619,12 +668,14 @@ body { font-family:\'Inter\',sans-serif; background:var(--bg); color:var(--text)
 
   <!-- SIDEBAR -->
   <div id="sidebar">
-    <div class="sidebar-brand">
+    <div class="sidebar-brand" style="position:relative;">
       <div class="sidebar-icon">⚙️</div>
       <div>
         <div class="sidebar-brand-text">Automatizaciones</div>
         <div class="sidebar-brand-sub">Madero Equipos</div>
       </div>
+      <button id="btn-editar-logo" onclick="editarLogo()" title="Cambiar logo de la compañía"
+        style="display:none;position:absolute;top:2px;right:2px;width:22px;height:22px;padding:0;border:none;border-radius:6px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;font-size:11px;line-height:22px;text-align:center;">✏️</button>
     </div>
 
     <div class="sidebar-section-label">Navegación</div>
@@ -1131,7 +1182,7 @@ tr:last-child td{border-bottom:none;}
         <span style="color:var(--text-dim);font-size:.7rem;" id="notif-btn-label">Sin notificaciones</span>
         <span style="color:var(--text-dim);font-size:.6rem;" id="notif-caret">▼</span>
       </button>
-      <div id="coord-notif-panel" style="display:none;position:absolute;top:calc(100% + 8px);right:0;width:340px;max-height:420px;overflow-y:auto;background:#0f1623;border:1px solid rgba(255,255,255,.12);border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:9999;padding:8px;">
+      <div id="coord-notif-panel" style="display:none;position:absolute;top:calc(100% + 8px);right:0;width:340px;max-height:420px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.2);z-index:9999;padding:8px;">
         <div id="coord-notifs" class="coord-notif-area"></div>
       </div>
     </div>
@@ -1235,7 +1286,7 @@ tr:last-child td{border-bottom:none;}
         </div>
         <div style="flex:1;overflow:auto;border:1px solid var(--border);border-radius:8px;">
           <table class="tabla1" id="reprog-table" style="width:100%;border-collapse:collapse;font-size:.74rem;">
-            <thead><tr style="position:sticky;top:0;background:#161b22;z-index:2;">
+            <thead><tr style="position:sticky;top:0;background:var(--card);z-index:2;">
               <th style="padding:7px 8px;text-align:left;">#</th>
               <th style="padding:7px 8px;text-align:left;">OF SAP</th>
               <th style="padding:7px 8px;text-align:left;">Pedido</th>
@@ -1285,7 +1336,7 @@ tr:last-child td{border-bottom:none;}
         <div><div class="page-title">📡 Seguimiento en Tiempo Real</div><div class="page-sub">Estado actual por pedido y OF</div></div>
         <div style="display:flex;gap:6px;">
           <!-- Diagnóstico oculto: <button class="btn btn-ghost btn-sm" onclick="diagFTOperaciones()">🔍 Diagnóstico</button> -->
-          <button class="btn btn-ghost btn-sm" onclick="renderSeg()">↻ Actualizar</button>
+          <button class="btn btn-ghost btn-sm" onclick="ftManualRefresh('seguimiento',this)">↻ Actualizar</button>
         <span id="auto-refresh-indicator" class="auto-refresh-ind" style="font-size:.65rem;color:var(--text-dim);margin-left:6px;">⏱ auto 15s</span>
         </div>
       </div>
@@ -1360,11 +1411,11 @@ tr:last-child td{border-bottom:none;}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px 14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:9px;">
         <div style="position:relative;" class="rpt-ms">
           <button type="button" id="rpt-ms-est-btn" onclick="rptMSToggle('est')" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:5px 10px;color:var(--text);font-size:.78rem;min-width:170px;text-align:left;cursor:pointer;">Todas las estaciones ▾</button>
-          <div id="rpt-ms-est-panel" style="display:none;position:absolute;z-index:60;top:calc(100% + 4px);left:0;background:#161b22;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px;max-height:280px;overflow:auto;min-width:210px;box-shadow:0 8px 24px rgba(0,0,0,.45);"></div>
+          <div id="rpt-ms-est-panel" style="display:none;position:absolute;z-index:60;top:calc(100% + 4px);left:0;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px;max-height:280px;overflow:auto;min-width:210px;box-shadow:0 8px 24px rgba(0,0,0,.45);"></div>
         </div>
         <div style="position:relative;" class="rpt-ms">
           <button type="button" id="rpt-ms-status-btn" onclick="rptMSToggle('status')" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:5px 10px;color:var(--text);font-size:.78rem;min-width:150px;text-align:left;cursor:pointer;">Todos los status ▾</button>
-          <div id="rpt-ms-status-panel" style="display:none;position:absolute;z-index:60;top:calc(100% + 4px);left:0;background:#161b22;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px;min-width:175px;box-shadow:0 8px 24px rgba(0,0,0,.45);">
+          <div id="rpt-ms-status-panel" style="display:none;position:absolute;z-index:60;top:calc(100% + 4px);left:0;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px;min-width:175px;box-shadow:0 8px 24px rgba(0,0,0,.45);">
             <label style="display:flex;gap:8px;align-items:center;padding:5px 6px;font-size:.78rem;cursor:pointer;color:var(--text);"><input type="checkbox" value="En Proceso" onchange="rptMSChange('status')"> En Proceso</label>
             <label style="display:flex;gap:8px;align-items:center;padding:5px 6px;font-size:.78rem;cursor:pointer;color:var(--text);"><input type="checkbox" value="Planeación (prog.)" onchange="rptMSChange('status')"> Planeación (prog.)</label>
             <label style="display:flex;gap:8px;align-items:center;padding:5px 6px;font-size:.78rem;cursor:pointer;color:var(--text);"><input type="checkbox" value="Planeación" onchange="rptMSChange('status')"> Planeación (sin prog.)</label>
@@ -2366,6 +2417,20 @@ tr:last-child td{border-bottom:none;}
   </iframe>
 </div>
 
+<!-- PAGE: TICKETS I+D -->
+<div class="page" id="page-TicketsIyD" style="padding:0;margin:0;position:relative;">
+  <iframe id="tkti-iframe" src="tickets-id.html"
+    style="position:fixed;top:0;left:220px;width:calc(100vw - 220px);height:100vh;border:none;display:none;z-index:10;"
+    title="Tickets I+D"></iframe>
+</div>
+
+<!-- PAGE: SOLICITAR TICKET I+D (misma pantalla en modo solicitar) -->
+<div class="page" id="page-SolicitarTicketIyD" style="padding:0;margin:0;position:relative;">
+  <iframe id="stki-iframe" src="tickets-id.html?modo=solicitar"
+    style="position:fixed;top:0;left:220px;width:calc(100vw - 220px);height:100vh;border:none;display:none;z-index:10;"
+    title="Solicitar Ticket I+D"></iframe>
+</div>
+
 <!-- PAGE: GARANTÍAS (Ingeniería) -->
 <div class="page" id="page-Garantias" style="padding:0;margin:0;position:relative;">
   <iframe id="gar-iframe" src="garantias.html"
@@ -3277,10 +3342,16 @@ function enterApp() {
   document.getElementById('welcome-title').textContent  = `Hola, ${u.nombre.split(' ')[0]} 👋`;
   document.getElementById('welcome-sub').textContent    = 'Bienvenido a Automatizaciones Madero';
   document.getElementById('welcome-puesto').textContent = u.puesto;
+  // Si el usuario tiene foto en Microsoft, mostrarla en los avatares (si no, quedan las iniciales)
+  cargarFotoUsuario();
 
   // Config visible solo para admins
   document.getElementById('nav-config-item').style.display = u.esAdmin ? 'block' : 'none';
   var _ncu=document.getElementById('nav-config-user-item'); if(_ncu) _ncu.style.display = u.esAdmin ? 'none' : 'block';
+
+  // Logo editable: cargar el guardado y mostrar el lápiz solo al Administrador General
+  cargarLogoURL();
+  var _bel=document.getElementById('btn-editar-logo'); if(_bel) _bel.style.display = u.esAdmin ? 'block' : 'none';
 
   // Marcar la página de Fabricaciones con clase de nivel de acceso ANTES de mostrar nada
   var _fabPage = document.getElementById('page-Fabricaciones');
@@ -3431,6 +3502,95 @@ async function guardarTema(t){
 // Si un iframe pide el tema, respondérselo
 window.addEventListener('message', function(e){ if(e&&e.data&&e.data.type==='GET_THEME'){ try{ e.source.postMessage({type:'SET_THEME',tema:window._temaActual},'*'); }catch(_){} } });
 
+// Logo de la empresa: pon aquí la URL del logo (hospedado en SharePoint/Site Assets).
+// Si queda vacío, se muestra el engrane ⚙️ como hasta ahora.
+var COMPANY_LOGO_URL = '';
+var _logoBlobURL = '';
+// Codifica una URL para el endpoint /shares de Microsoft Graph
+function _encShareUrl(u){
+  var b64 = btoa(unescape(encodeURIComponent(u)));
+  return 'u!' + b64.replace(/=+$/,'').replace(/\//g,'_').replace(/\+/g,'-');
+}
+// Descarga la imagen del logo con el token Graph del usuario (funciona para todos los miembros del sitio,
+// sin depender de la cookie de SharePoint). Devuelve un objectURL o null.
+async function _descargarLogoBlob(){
+  try{
+    if(!COMPANY_LOGO_URL) return null;
+    if(_logoBlobURL) return _logoBlobURL;
+    // Solo si ya hay sesión iniciada (no forzamos login en la pantalla de acceso)
+    if(!(state && state.token)) return null;
+    var tok = await getToken().catch(function(){ return null; }); if(!tok) return null;
+    var enc = _encShareUrl(COMPANY_LOGO_URL);
+    var r = await fetch('https://graph.microsoft.com/v1.0/shares/'+enc+'/driveItem/content', { headers:{ Authorization:'Bearer '+tok } });
+    if(!r.ok) return null;
+    var b = await r.blob(); if(!b || !b.size) return null;
+    _logoBlobURL = URL.createObjectURL(b);
+    return _logoBlobURL;
+  }catch(e){ return null; }
+}
+async function aplicarLogo(){
+  if(!COMPANY_LOGO_URL) return;
+  var src = (await _descargarLogoBlob()) || COMPANY_LOGO_URL;
+  document.querySelectorAll('.login-icon, .sidebar-icon').forEach(function(el){
+    el.innerHTML = '<img src="'+src+'" alt="Logo" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;display:block;">';
+    el.style.background = '#ffffff';
+  });
+}
+document.addEventListener('DOMContentLoaded', aplicarLogo);
+// Logo guardado en la lista Configuracion (Title='LogoURL', Valor=<url>). Aplica para todos.
+var _logoItemId = null;
+async function cargarLogoURL(){
+  try{
+    var sid = await getSiteId(); if(!sid) return;
+    var res = await graphGet('sites/'+sid+'/lists/Configuracion/items?$expand=fields&$top=50').catch(function(){ return null; });
+    var it = res && res.value ? res.value.find(function(i){ return (i.fields&&i.fields.Title||'')==='LogoURL'; }) : null;
+    if(it){ _logoItemId = it.id; var u=(it.fields.Valor||'').trim(); if(u){ COMPANY_LOGO_URL=u; aplicarLogo(); } }
+  }catch(e){ /* sin config → logo por defecto */ }
+}
+async function guardarLogoURL(url){
+  var sid = await getSiteId(); if(!sid) throw new Error('No se pudo obtener el sitio');
+  if(!_logoItemId){
+    var res = await graphGet('sites/'+sid+'/lists/Configuracion/items?$expand=fields&$top=50').catch(function(){ return null; });
+    var it = res && res.value ? res.value.find(function(i){ return (i.fields&&i.fields.Title||'')==='LogoURL'; }) : null;
+    if(it) _logoItemId = it.id;
+  }
+  if(_logoItemId){
+    await graphPatch('sites/'+sid+'/lists/Configuracion/items/'+_logoItemId+'/fields', { Valor: url });
+  } else {
+    var created = await graphPost('sites/'+sid+'/lists/Configuracion/items', { fields: { Title:'LogoURL', Valor: url } });
+    if(created && created.id) _logoItemId = created.id;
+  }
+  COMPANY_LOGO_URL = url; _logoBlobURL = ''; aplicarLogo();
+}
+async function editarLogo(){
+  if(!(state.currentUser && state.currentUser.esAdmin)) return;
+  var actual = COMPANY_LOGO_URL || '';
+  var url = window.prompt('Pega el enlace (URL) de la imagen del logo.\nDéjalo vacío para quitar el logo y volver al ícono por defecto.', actual);
+  if(url===null) return; // canceló
+  url = url.trim();
+  try{
+    await guardarLogoURL(url);
+    if(!url){
+      // Restaurar ícono por defecto en esta sesión
+      document.querySelectorAll('.login-icon, .sidebar-icon').forEach(function(el){ el.innerHTML='⚙️'; el.style.background=''; });
+    }
+    alert('Logo actualizado. Los demás usuarios lo verán al recargar la plataforma.');
+  }catch(e){ alert('No se pudo guardar el logo: '+(e.message||e)); }
+}
+// Foto de perfil del usuario (Microsoft Graph). Si no tiene, se dejan las iniciales.
+async function cargarFotoUsuario(){
+  try{
+    var tok = await getToken(); if(!tok) return;
+    var r = await fetch('https://graph.microsoft.com/v1.0/me/photo/$value', { headers:{ Authorization:'Bearer '+tok } });
+    if(!r.ok) return; // 404 = sin foto → quedan las iniciales
+    var blob = await r.blob(); if(!blob || !blob.size) return;
+    var url = URL.createObjectURL(blob);
+    ['welcome-avatar','user-avatar'].forEach(function(id){
+      var el=document.getElementById(id); if(!el) return;
+      el.textContent=''; el.style.backgroundImage='url('+url+')'; el.style.backgroundSize='cover'; el.style.backgroundPosition='center'; el.style.backgroundRepeat='no-repeat';
+    });
+  }catch(e){ /* sin foto o sin permiso → iniciales */ }
+}
 function toggleConfigMenu(which){
   var sub=document.getElementById('cfg-sub-'+which), chev=document.getElementById('cfg-chev-'+which);
   if(!sub) return; var abierto=(sub.style.display!=='none');
@@ -3485,6 +3645,10 @@ function navigateToPantalla(pantallaID) {
     if (tktIfrm) tktIfrm.style.display = 'none';
     var stkIfrm = document.getElementById('stk-iframe');
     if (stkIfrm) stkIfrm.style.display = 'none';
+    var tktiIfrm0 = document.getElementById('tkti-iframe');
+    if (tktiIfrm0) tktiIfrm0.style.display = 'none';
+    var stkiIfrm0 = document.getElementById('stki-iframe');
+    if (stkiIfrm0) stkiIfrm0.style.display = 'none';
     var garIfrm = document.getElementById('gar-iframe');
     if (garIfrm) garIfrm.style.display = 'none';
     var sgarIfrm = document.getElementById('sgar-iframe');
@@ -3544,6 +3708,53 @@ function navigateToPantalla(pantallaID) {
                 esAdmin: state.currentUser ? !!state.currentUser.esAdmin : false
               },
               nivel: nivelTkt,
+              isDemoMode: state.isDemoMode || false
+            }, '*');
+          }
+        }, 400);
+      }
+    }
+
+    if (pantallaID==='TicketsIyD') {
+      var tktiIfrm = document.getElementById('tkti-iframe');
+      if (tktiIfrm) {
+        tktiIfrm.style.display = 'block';
+        setTimeout(function() {
+          if (tktiIfrm && tktiIfrm.contentWindow) {
+            var nivelIdt = (state.currentUser && state.currentUser.pantallas) ? (state.currentUser.pantallas['TicketsIyD'] || '') : '';
+            if (state.currentUser && state.currentUser.esAdmin) nivelIdt = 'completo';
+            tktiIfrm.contentWindow.postMessage({
+              type: 'SGD_AUTH',
+              user: {
+                nombre: state.currentUser ? state.currentUser.nombre : '',
+                correo: state.currentUser ? (state.currentUser.email || '') : '',
+                puesto: state.currentUser ? (state.currentUser.puesto || '') : '',
+                puestoID: state.currentUser ? (state.currentUser.puestoID || '') : '',
+                esAdmin: state.currentUser ? !!state.currentUser.esAdmin : false
+              },
+              nivel: nivelIdt,
+              isDemoMode: state.isDemoMode || false
+            }, '*');
+          }
+        }, 400);
+      }
+    }
+
+    if (pantallaID==='SolicitarTicketIyD') {
+      var stkiIfrm = document.getElementById('stki-iframe');
+      if (stkiIfrm) {
+        stkiIfrm.style.display = 'block';
+        setTimeout(function() {
+          if (stkiIfrm && stkiIfrm.contentWindow) {
+            stkiIfrm.contentWindow.postMessage({
+              type: 'SGD_AUTH',
+              user: {
+                nombre: state.currentUser ? state.currentUser.nombre : '',
+                correo: state.currentUser ? (state.currentUser.email || '') : '',
+                puesto: state.currentUser ? (state.currentUser.puesto || '') : '',
+                esAdmin: state.currentUser ? !!state.currentUser.esAdmin : false
+              },
+              nivel: '',
               isDemoMode: state.isDemoMode || false
             }, '*');
           }
@@ -5739,7 +5950,7 @@ async function ftConfirmExcelLoad() {
 function ftManualOFOpen(){
   if(typeof _fabNivel==='function' && _fabNivel()==='lectura') return;
   var ex=document.getElementById('modal-of-manual'); if(ex) ex.remove();
-  var inp='width:100%;box-sizing:border-box;background:#0d1117;border:1px solid rgba(255,255,255,.15);border-radius:7px;padding:8px 10px;color:var(--text);font-size:.82rem;';
+  var inp='width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-size:.82rem;';
   var lbl='font-size:.72rem;color:var(--dim);margin:0 0 3px 2px;display:block;';
   var d=document.createElement('div'); d.id='modal-of-manual'; d.className='coord-modal-bg show';
   d.innerHTML='<div class="coord-modal-box" style="max-width:560px;max-height:90vh;overflow:auto;">'+
@@ -6626,6 +6837,51 @@ async function _spGraphLeerLista(lista, top){
   }
   return { value: out };
 }
+// Lectura OPTIMIZADA: trae de una lista grande (FT_Operaciones / FT_Cola_Estacion) SOLO las filas
+// de las OFs indicadas, filtrando en el SERVIDOR (requiere índice en OF_SAP). Esto evita descargar
+// toda la lista en cada ciclo. Si el usuario no tiene Graph directo o algo falla, cae automáticamente
+// al método anterior (leer completo con tope alto y filtrar en memoria), para no romper nada.
+async function ftLeerPorOFs(lista, ofSaps, fallbackTop){
+  fallbackTop = fallbackTop || 15000;
+  var lst = []; var _vis={};
+  (ofSaps||[]).forEach(function(o){ o=(o==null?'':String(o)); if(o && !_vis[o]){ _vis[o]=1; lst.push(o); } });
+  if(!lst.length) return { value: [] };
+  var _fallback = async function(){
+    var full = await flowGet(lista, '', fallbackTop);
+    var set = {}; lst.forEach(function(o){ set[o]=1; });
+    return { value: (full.value||[]).filter(function(it){ return set[(it.fields||{}).OF_SAP]; }) };
+  };
+  _graphCapLoad();
+  var puedeGraph = window._SP_GRAPH_DIRECT_ENABLED && window._graphCap[lista] !== false;
+  if(!puedeGraph) return _fallback();
+  try{
+    var sid = await getSiteId();
+    var token = await getToken();
+    var out = [], seen = {};
+    for(var b=0; b<lst.length; b+=20){
+      var grp = lst.slice(b, b+20);
+      var fil = grp.map(function(o){ return "fields/OF_SAP eq '"+o.replace(/'/g,"''")+"'"; }).join(' or ');
+      var url = 'https://graph.microsoft.com/v1.0/sites/'+sid+'/lists/'+encodeURIComponent(lista)+'/items?$expand=fields&$top=500&$filter='+encodeURIComponent(fil);
+      var guard=0, retries=0;
+      while(url && guard<200){
+        guard++;
+        var res = await fetch(url, { headers:{ Authorization:'Bearer '+token, 'Prefer':'HonorNonIndexedQueriesWarningMayFailRandomly' } });
+        if(res.status===401||res.status===403||res.status===404){ var e=new Error('Graph '+res.status+' '+lista); e._authFail=true; throw e; }
+        if((res.status===429||res.status===503) && retries<4){ retries++; await new Promise(function(r){setTimeout(r,retries*2000);}); continue; }
+        if(!res.ok) throw new Error('Graph '+res.status+' '+lista);
+        retries=0;
+        var data = await res.json();
+        (data.value||[]).forEach(function(it){ var k=String(it.id||''); if(!seen[k]){ seen[k]=1; out.push({ id:k, fields: it.fields||{} }); } });
+        url = data['@odata.nextLink'] || null;
+      }
+    }
+    if(window._graphCap[lista]!==true){ window._graphCap[lista]=true; _graphCapSave(); }
+    return { value: out };
+  }catch(err){
+    if(err && err._authFail){ window._graphCap[lista]=false; _graphCapSave(); }
+    return _fallback();
+  }
+}
 // Escritura por Graph directo (crear/actualizar). Usa fetch directo (NO graphPatch/graphPost) para evitar re-ruteo.
 async function _spGraphEscribirLista(lista, operacion, itemId, datos){
   const sid = await getSiteId();
@@ -6859,6 +7115,26 @@ window.addEventListener('message', function (e) {
   } catch (_) {}
 });
 
+window.addEventListener('message', function (e) {
+  if (!e.data || e.data.type !== 'IDT_READY') return;
+  try {
+    var nivelIdtR = (state.currentUser && state.currentUser.pantallas) ? (state.currentUser.pantallas['TicketsIyD'] || '') : '';
+    if (state.currentUser && state.currentUser.esAdmin) nivelIdtR = 'completo';
+    if (e.source) e.source.postMessage({
+      type: 'SGD_AUTH',
+      user: {
+        nombre: state.currentUser ? state.currentUser.nombre : '',
+        correo: state.currentUser ? (state.currentUser.email || '') : '',
+        puesto: state.currentUser ? (state.currentUser.puesto || '') : '',
+        puestoID: state.currentUser ? (state.currentUser.puestoID || '') : '',
+        esAdmin: state.currentUser ? !!state.currentUser.esAdmin : false
+      },
+      nivel: nivelIdtR,
+      isDemoMode: state.isDemoMode || false
+    }, '*');
+  } catch (_) {}
+});
+
 window.addEventListener('message', async function(e) {
   if (!e.data || e.data.type !== 'SP_BRIDGE_REQUEST') return;
   var callId = e.data.callId;
@@ -6953,7 +7229,10 @@ window.addEventListener('message', async function(e) {
       // Se usa para mostrar documentos controlados en un visor (blob) sin exponer enlaces.
       var sidF = await getSiteId();
       var tokF = await getToken();
-      var resF = await fetch('https://graph.microsoft.com/v1.0/sites/'+sidF+'/drive/items/'+encodeURIComponent(args.driveId)+'/content', {
+      var urlF = args.shareUrl
+        ? ('https://graph.microsoft.com/v1.0/shares/'+_encShareUrl(args.shareUrl)+'/driveItem/content')
+        : ('https://graph.microsoft.com/v1.0/sites/'+sidF+'/drive/items/'+encodeURIComponent(args.driveId)+'/content');
+      var resF = await fetch(urlF, {
         headers: { Authorization: 'Bearer ' + tokF }
       });
       if (!resF.ok) { reply('file_' + resF.status, null); return; }
@@ -7031,12 +7310,10 @@ async function ftLoadDataFromSP() {
 
     // Load OFs and Operaciones in parallel
     const empty = function(){ return {value:[], _error:true}; };
-    const [ofsRes, opsRes, tecRes, estRes, colaRes, stStatusRes, timersRes, tplRes, articulosRes, opCatRes, calTiemposRes] = await Promise.all([
+    const [ofsRes, tecRes, estRes, stStatusRes, timersRes, tplRes, articulosRes, opCatRes, calTiemposRes] = await Promise.all([
       flowGet('FT_OrdenesFabricacion', '', 2000).catch(empty),
-      flowGet('FT_Operaciones', '', 5000).catch(empty),
       flowGet('FT_Tecnicos', '', 200).catch(empty),
       flowGet('FT_Estaciones', '', 100).catch(empty),
-      flowGet('FT_Cola_Estacion', '', 5000).catch(empty),
       flowGet('FT_Status_Estacion', '', 100).catch(empty),
       flowGet('FT_Timers', '', 2000).catch(empty),
       flowGet('FT_Plantillas_Operaciones', '', 500).catch(empty),
@@ -7044,6 +7321,8 @@ async function ftLoadDataFromSP() {
       flowGet('FT_Catalogo_Operaciones', '', 5000).catch(empty),
       flowGet('FT_CalTiempos', '', 2000).catch(empty),
     ]);
+    // Operaciones y cola se leen DESPUÉS, filtradas por las OFs activas (optimización de carga).
+    var opsRes = {value:[]}, colaRes = {value:[]};
 
     // Preservar la data existente si la lectura de OFs vuelve vacía/con error
     // (504/timeout del flujo). Antes exigía que TAMBIÉN fallaran las ops, lo que
@@ -7056,6 +7335,19 @@ async function ftLoadDataFromSP() {
 
     // Build DB.ofs from SharePoint (conservar el id del item SP en _spId)
     const ofs = (ofsRes.value||[]).map(function(i){ var f=i.fields||{}; if(i.id!=null) f._spId=i.id; return f; });
+    // OPTIMIZADO: leer operaciones y cola SOLO de las OFs activas (mismo criterio que DB.activeOFs).
+    var _activeSaps = ofs.filter(function(f){
+      if(f.Programado_Hoy===true) return true;
+      var s=(f.Status||'').trim();
+      return s==='Planeacion'||s==='Planeación'||s==='En Fabricacion'||s==='Sin programar'||s==='Sin Programar';
+    }).map(function(f){ return f.OF_SAP||f.Title||''; }).filter(Boolean);
+    if(_activeSaps.length){
+      var _oc = await Promise.all([
+        ftLeerPorOFs('FT_Operaciones', _activeSaps, 15000).catch(empty),
+        ftLeerPorOFs('FT_Cola_Estacion', _activeSaps, 15000).catch(empty)
+      ]);
+      opsRes = _oc[0]||{value:[]}; colaRes = _oc[1]||{value:[]};
+    }
     DB.ofs = ofs.map(f => ({
       of_sap: f.OF_SAP || f.Title || '',
       articulo: f.Numero_Articulo || '',
@@ -7582,7 +7874,7 @@ async function ftLoadDataFromSP() {
           // ── Pre-cleanup: delete any existing FT_Cola_Estacion records for these OFs ──
           // Prevents stale/duplicate records from previous failed or partial runs
           try {
-            var _existingColaRaw = await flowGet('FT_Cola_Estacion', '', 5000);
+            var _existingColaRaw = await flowGet('FT_Cola_Estacion', '', 15000);
             var _existingColaItems = (_existingColaRaw.value || []).filter(function(item) {
               return _ofsToCreate.indexOf(String((item.fields||item).OF_SAP||'')) >= 0;
             });
@@ -7753,6 +8045,8 @@ async function ftLoadDataFromSP() {
       if (!state.token || !FT_SITE_ID) return;
       if (window._confirmProgRunning) return; // Don't poll during programming confirmation
       if (document.hidden) return;  // browser tab/window hidden — skip this tick
+      // Gracia: tras cambiar de pestaña, no auto-refrescar los primeros 8s (evita trabas al navegar rápido)
+      if (window._ftTabSwitchedAt && (Date.now() - window._ftTabSwitchedAt) < 8000) return;
       // Adaptive interval: only poll at full speed on data-active pages.
       // On other pages (Inicio, Pedidos, etc.), run every ~120s instead of 30s.
       var _activePage = C && C.currentPage;
@@ -7775,13 +8069,17 @@ async function ftLoadDataFromSP() {
         //  • Graph directo (el usuario tiene permiso) → NO consume Power Automate → refresco corto (~12s).
         //  • Flujo (sin permiso Graph) → cada ejecución cuesta una acción de Power Automate → mantener ~55s.
         var _opsPorGraph = !!(window._graphCap && window._graphCap['FT_Operaciones'] === true);
-        var _opsThrottle = _opsPorGraph ? 12000 : 55000;
+        var _opsThrottle = _opsPorGraph ? 25000 : 75000;
         if (window._coordLastOpsRead && (Date.now() - window._coordLastOpsRead) < _opsThrottle) return;
         window._coordLastOpsRead = Date.now();
         // Firma de contenido de las operaciones. Antes se usaba lastModifiedDateTime (solo disponible
         // por Graph directo); como FT_Operaciones es lista protegida y se resuelve por el flujo,
         // ese metadato no llega. Calculamos una firma con el contenido para detectar cambios.
-        var opsRes = await graphGet('sites/'+FT_SITE_ID+'/lists/FT_Operaciones/items?$expand=fields&$top=5000');
+        // OPTIMIZADO: traer SOLO las operaciones de las OFs activas (filtro en servidor).
+        var _ofSapsAct = (DB.activeOFs||[]).map(function(a){return a.of_sap;}).filter(Boolean);
+        var opsRes = _ofSapsAct.length
+          ? await ftLeerPorOFs('FT_Operaciones', _ofSapsAct, 15000)
+          : await graphGet('sites/'+FT_SITE_ID+'/lists/FT_Operaciones/items?$expand=fields&$top=15000');
         var allOps = (opsRes.value||[]).map(function(i){return i.fields;});
         // GUARDA: si la lectura vuelve vacía (fallo/lentitud transitoria del flujo protegido),
         // NO tocar las operaciones en memoria — reconstruir con [] borraría el avance de TODAS las OFs.
@@ -7835,46 +8133,8 @@ async function ftLoadDataFromSP() {
                 _spId:o.ID||null,_queueSpId:ex?ex._queueSpId:null};
             });
           });
-          // Recargar FT_Cola_Estacion para reflejar reordenamientos desde app móvil
-          try {
-            var colaResPoll = await graphGet('sites/'+FT_SITE_ID+'/lists/FT_Cola_Estacion/items?$expand=fields&$top=5000');
-            window.DB_STATION_QUEUE = {};
-            window.STATIONS.forEach(function(s){ window.DB_STATION_QUEUE[s]=[]; });
-            var colaItemsPoll = (colaResPoll.value||[]).sort(function(a,b){return (a.fields.Posicion||0)-(b.fields.Posicion||0);});
-            colaItemsPoll.forEach(function(c){
-              var st=c.fields.Estacion||c.fields.Title||'';
-              if(!window.DB_STATION_QUEUE[st]) window.DB_STATION_QUEUE[st]=[];
-              var alreadyIn=window.DB_STATION_QUEUE[st].find(function(x){return x.of_sap===c.fields.OF_SAP&&x.op_id===c.fields.Op_ID;});
-              if(!alreadyIn){
-                window.DB_STATION_QUEUE[st].push({of_sap:c.fields.OF_SAP||'',op_id:c.fields.Op_ID||'',tipo:c.fields.Tipo_Cola||'normal'});
-                DB.activeOFs.forEach(function(aof){
-                  if(aof.of_sap===c.fields.OF_SAP){
-                    var op=aof.ops.find(function(o){return o.id===c.fields.Op_ID;});
-                    if(op){
-                      op._queueSpId=c.id;
-                      op._colaPos = parseInt(c.fields.Posicion||0)||0; // absolute position
-                      // op.cola (relative rank) is computed by sqSyncColaNumbers, not set directly
-                    }
-                  }
-                });
-              }
-            });
-          } catch(ce){ console.warn('Poll FT_Cola_Estacion error:', ce.message); }
-          // Refresh queue order based on Cola values loaded from SP
-          DB.activeOFs.forEach(function(aof){
-            if(typeof sqAddOF==='function') try{ sqAddOF(aof.of_sap); }catch(e){}
-          });
-          // Sort each station queue by absolute _colaPos before computing relative ranks
-          Object.keys(window.DB_STATION_QUEUE||{}).forEach(function(st) {
-            window.DB_STATION_QUEUE[st].sort(function(a, b) {
-              var aof_a=DB.activeOFs.find(function(x){return x.of_sap===a.of_sap;});
-              var op_a=aof_a?aof_a.ops.find(function(o){return o.id===a.op_id;}):null;
-              var aof_b=DB.activeOFs.find(function(x){return x.of_sap===b.of_sap;});
-              var op_b=aof_b?aof_b.ops.find(function(o){return o.id===b.op_id;}):null;
-              return ((op_a&&op_a._colaPos)||999)-((op_b&&op_b._colaPos)||999);
-            });
-          });
-          if(typeof sqSyncColaNumbers==='function') sqSyncColaNumbers();
+          // Cola desactivada: el número se calcula al vuelo (no se lee FT_Cola_Estacion).
+          try{ sqSyncColaNumbers(); }catch(e){}
           // Inicializar timers para ops running que no tienen timer en memoria
           DB.activeOFs.forEach(function(aof){
             aof.ops.forEach(function(op){
@@ -8013,11 +8273,9 @@ async function ftLoadDataFromSP() {
         window._coordLastVisRefresh = Date.now();
         console.log('[Coord] Ventana visible — refresh inmediato');
         window._coordSlowTick = 0;
-        try {
-          await ftLoadDataFromSP();
-          if (C.currentPage === 'seguimiento') renderSeg();
-          else if (C.currentPage === 'Fabricaciones') (window.renderProg||function(){})();
-        } catch(e) { console.warn('[Coord] Visibility refresh error:', e.message); }
+        // Antes se hacía un reload COMPLETO aquí (pesado) en cada foco → trabas al alternar pestañas.
+        // Ahora solo permitimos que el poll incremental lea en su próximo tick.
+        window._coordLastOpsRead = 0;
       }
     });
   }
@@ -8164,6 +8422,7 @@ async function ftSaveTimerToSP(key) {
 
 // ====== FT_Cola_Estacion — save queue for a given OF's ops ======
 async function ftSaveQueueToSP(of_sap) {
+  return; // Cola desactivada: ya no se escribe FT_Cola_Estacion.
   if (!FT_SITE_ID) {
     try { FT_SITE_ID = await getSiteId(); } catch(e) { return; }
   }
@@ -8174,7 +8433,7 @@ async function ftSaveQueueToSP(of_sap) {
     // ── Step 1: Load existing FT_Cola_Estacion items via Flow ──────────────
     if(!window._queueSpIdCache) window._queueSpIdCache = {};
     try {
-      var existingRes = await flowGet('FT_Cola_Estacion', '', 5000);
+      var existingRes = await flowGet('FT_Cola_Estacion', '', 15000);
       (existingRes.value||[]).forEach(function(item){
         var opId = item.fields && item.fields.Op_ID;
         if(opId) window._queueSpIdCache[opId] = item.id;
@@ -8255,7 +8514,7 @@ async function ftBorrarColaDeOF(of_sap){
   if(!of_sap) return;
   try{
     if(!FT_SITE_ID){ try{ FT_SITE_ID = await getSiteId(); }catch(_e){} }
-    var raw = await flowGet('FT_Cola_Estacion', '', 5000);
+    var raw = await flowGet('FT_Cola_Estacion', '', 15000);
     var sap = String(of_sap).trim();
     var ids = ((raw && raw.value) ? raw.value : [])
       .filter(function(it){ var f=it.fields||it; return String(f.OF_SAP||'').trim()===sap; })
@@ -8284,7 +8543,7 @@ window.ftBorrarColaDeOF = ftBorrarColaDeOF;
 async function ftDiagnosticoCola(){
   try{
     console.log('%c[Diag Cola] Leyendo FT_Cola_Estacion completa… (solo lectura)', 'color:#2f75a8;font-weight:bold');
-    var raw = await flowGet('FT_Cola_Estacion', '', 5000);
+    var raw = await flowGet('FT_Cola_Estacion', '', 15000);
     var items = (raw && raw.value) ? raw.value : [];
     var total = items.length;
 
@@ -8368,7 +8627,7 @@ window.ftDiagnosticoCola = ftDiagnosticoCola;
 async function ftDedupCola(){
   try{
     console.log('%c[Dedup Cola] Leyendo FT_Cola_Estacion completa…', 'color:#2f75a8;font-weight:bold');
-    var raw = await flowGet('FT_Cola_Estacion', '', 5000);
+    var raw = await flowGet('FT_Cola_Estacion', '', 15000);
     var items = (raw && raw.value) ? raw.value : [];
     var grupos = {};   // "OF_SAP__Op_ID" -> [{id, pos, numId}]
     items.forEach(function(it){
@@ -8709,22 +8968,19 @@ function sqAddOF(of_sap){
   sqSyncColaNumbers();
 }
 
-// Sync op.cola numbers from queue position
+// Numeración consecutiva de cola AL VUELO (sin FT_Cola_Estacion):
+// por antigüedad de OF (orden en activeOFs) y luego secuencia de operación.
 function sqSyncColaNumbers(){
-  STATIONS.forEach(function(st){
-    var q=sqGetQueue(st);
-    var colaIdx=1;
-    q.forEach(function(item){
-      var aof=DB.activeOFs.find(function(a){return a.of_sap===item.of_sap;});
-      if(!aof) return;
-      var op=aof.ops.find(function(o){return o.id===item.op_id;});
-      if(!op) return;
-      // Active statuses: no queue number shown
-      if(op.status==='running'||op.status==='paused'||op.status==='validating'||
-         op.status==='op_concluded'||op.status==='done'){
+  var counters={};
+  (DB.activeOFs||[]).forEach(function(aof){
+    var ops=(aof.ops||[]).slice().sort(function(a,b){return (a.secuencia||0)-(b.secuencia||0);});
+    ops.forEach(function(op){
+      if(op.status==='pending'||op.status==='retrabajo'){
+        var st=op.estacion||'';
+        counters[st]=(counters[st]||0)+1;
+        op.cola=counters[st];
+      } else {
         op.cola=null;
-      } else if(op.status==='pending'||op.status==='retrabajo'){
-        op.cola=colaIdx++;
       }
     });
   });
@@ -8949,7 +9205,7 @@ function renderCoordFlujos() {
 
   // Colour helpers matching app.html fnode styles
   var statusColor = {
-    pending:     'rgba(255,255,255,.06)',
+    pending:     'rgba(120,140,160,.15)',
     running:     'rgba(0,180,216,.18)',
     paused:      'rgba(245,158,11,.18)',
     validating:  'rgba(139,92,246,.18)',
@@ -8958,7 +9214,7 @@ function renderCoordFlujos() {
     omitida:     'rgba(210,153,34,.10)'  // ámbar tenue — distinto del gris de "pendiente"
   };
   var statusBorder = {
-    pending:     'rgba(255,255,255,.1)',
+    pending:     'rgba(120,140,160,.45)',
     running:     'var(--accent-l)',
     paused:      'var(--yellow)',
     validating:  '#a78bfa',
@@ -9167,6 +9423,7 @@ setInterval(function(){
 
 function showCoordPage(id, el) {
   C.currentPage = id;
+  window._ftTabSwitchedAt = Date.now();
   document.querySelectorAll(".coord-page").forEach(function(p){p.classList.remove("active");});
   document.querySelectorAll(".sb-item,.coord-nav-pill").forEach(function(b){b.classList.remove("active");});
   document.getElementById("coord-page-"+id).classList.add("active");
@@ -11118,6 +11375,18 @@ setInterval(function(){
 
 
 // --- INICIALIZACIÓN --------------------------------------
+async function ftManualRefresh(page, btn){
+  var orig = btn ? btn.innerHTML : '';
+  if(btn){ btn.disabled=true; btn.innerHTML='↻ Cargando...'; }
+  try{
+    if(typeof ftLoadDataFromSP==='function' && !state.isDemoMode && state.token){ await ftLoadDataFromSP(); }
+    if(page==='seguimiento') (window.renderSeg||renderSeg)();
+    else if(page==='programacion') (window.renderProg||renderProg)();
+    else if(page==='flujos' && typeof renderCoordFlujos==='function') renderCoordFlujos();
+    else (window.renderApp||renderApp)();
+  }catch(e){ console.warn('[ftManualRefresh]', e&&e.message); }
+  finally{ if(btn){ btn.disabled=false; btn.innerHTML=orig||'↻ Actualizar'; } window._ftTabSwitchedAt = Date.now(); }
+}
 function simulateRefresh(){
   document.getElementById("filter-text").value="";
   C.filterText="";
@@ -11468,7 +11737,7 @@ function confirmProgMain() {
         showLoadingModal('Guardando programación','Paso 1/3: Registrando operaciones...\nNo cierres esta ventana.');
         var _existingOpsMap = {};
         try {
-          var _opsRes = await flowGet('FT_Operaciones','',5000);
+          var _opsRes = await flowGet('FT_Operaciones','',15000);
           (_opsRes.value||[]).forEach(function(item){
             var f=item.fields||{};
             var key=(f.OF_SAP||'')+'__'+(f.Op_ID||'');
@@ -11498,7 +11767,7 @@ function confirmProgMain() {
                   // Idempotencia: si el intento previo alcanzó a crear la op pero se perdió la respuesta,
                   // re-leer y adoptar su _spId para ACTUALIZAR en vez de crear un duplicado.
                   if(!op._spId){
-                    try{ var _rk=await flowGet('FT_Operaciones','',5000); var _rh=(_rk.value||[]).find(function(it){var f=it.fields||{}; return String(f.OF_SAP||'')===String(sap) && String(f.Op_ID||'')===String(op.id);}); if(_rh) op._spId=_rh.id; }catch(_e){}
+                    try{ var _rk=await flowGet('FT_Operaciones','',15000); var _rh=(_rk.value||[]).find(function(it){var f=it.fields||{}; return String(f.OF_SAP||'')===String(sap) && String(f.Op_ID||'')===String(op.id);}); if(_rh) op._spId=_rh.id; }catch(_e){}
                   }
                 }
                 try { await ftSaveOpToSP(sap,op.id); _saved=true; }
@@ -11518,108 +11787,12 @@ function confirmProgMain() {
           await Promise.all(batch.map(function(s){ return saveOfsOps([s]); }));
         }
 
-        // ══ STEP 2: Save FT_Cola_Estacion via Flow (same as Step 1) ═══════
-        // Using Flow for all SP writes — Graph API direct fails for users whose
-        // token does not carry Sites.ReadWrite.All (MSAL audience/scope issue).
-        // The Flow uses its own SP connection independent of the user's token.
-        showLoadingModal('Guardando programación','Paso 2/3: Asignando posiciones de cola...\nNo cierres esta ventana.');
-
-        // Fetch existing cola records via Flow
-        var _colaFlowRes = await flowGet('FT_Cola_Estacion', '', 5000).catch(function(){return {value:[]};});
-        var _colaRes = _colaFlowRes;
-        var _existingColaMap = {};
-        var _dups = [];
-        ((_colaRes&&_colaRes.value)||[]).forEach(function(item){
-          var f=item.fields||{};
-          var opId=f.Op_ID||'';
-          if (!opId) return;
-          if (!_existingColaMap[opId]) {
-            _existingColaMap[opId]={spId:String(item.id),pos:parseInt(f.Posicion||0)||0};
-          } else {
-            var keep=parseInt(_existingColaMap[opId].spId)<parseInt(item.id)?_existingColaMap[opId].spId:String(item.id);
-            var del =parseInt(_existingColaMap[opId].spId)<parseInt(item.id)?String(item.id):_existingColaMap[opId].spId;
-            _existingColaMap[opId]={spId:keep,pos:_existingColaMap[opId].pos};
-            _dups.push(del);
-          }
-        });
-        // Delete duplicates via Flow
-        if (_dups.length>0) {
-          console.log('[Cola] Eliminando',_dups.length,'duplicados...');
-          for (var _di=0; _di<_dups.length; _di++) {
-            await spEscribir('FT_Cola_Estacion', {_delete:true}, parseInt(_dups[_di])).catch(function(){});
-          }
-        }
-        // Compute global max positions (excluding new OFs batch)
-        var _nuevasSet={};
-        _newSapsSorted.forEach(function(s){_nuevasSet[s]=true;});
-        var _globalMax={};
-        ((_colaRes&&_colaRes.value)||[]).forEach(function(item){
-          var f=item.fields||{};
-          var ofSap=String(f.OF_SAP||'');
-          if (_nuevasSet[ofSap]) return;
-          var est=f.Estacion||f.Title||'';
-          var pos=parseInt(f.Posicion||0)||0;
-          if(est&&pos>0) _globalMax[est]=Math.max(_globalMax[est]||0,pos);
-        });
-        console.log('[Cola] Max existentes:',JSON.stringify(_globalMax));
-        // Assign positions to new ops
-        _newSapsSorted.forEach(function(sap){
-          (_opsSnapshot[sap]||[]).forEach(function(op){
-            if(!op.estacion) return;
-            _globalMax[op.estacion]=(_globalMax[op.estacion]||0)+1;
-            op._colaPos=_globalMax[op.estacion];
-          });
-          var aof=DB.activeOFs.find(function(a){return a.of_sap===sap;});
-          if(aof)(_opsSnapshot[sap]||[]).forEach(function(snap){
-            var live=aof.ops.find(function(o){return o.id===snap.id;});
-            if(live) live._colaPos=snap._colaPos;
-          });
-        });
-        // Write cola records via Flow — batches of 5 with 300ms spacing
-        var _colaWrites = [];
-        _newSapsSorted.forEach(function(sap){
-          (_opsSnapshot[sap]||[]).forEach(function(op){
-            if(!op.estacion||!op._colaPos||op._colaPos<=0) return;
-            var existing=_existingColaMap[op.id];
-            _colaWrites.push({existing:existing,op:op,sap:sap});
-          });
-        });
-        var _failedCola=[];
-        for(var ci=0;ci<_colaWrites.length;ci++){
-          var w=_colaWrites[ci];
-          var _saved=false;
-          for(var _cr=0;_cr<3&&!_saved;_cr++){
-            if(_cr>0){
-              await new Promise(function(r){setTimeout(r,1500*_cr);});
-              // Idempotencia: si el intento previo creó el registro de cola pero se perdió la respuesta,
-              // re-leer y adoptar su spId para ACTUALIZAR en vez de duplicar.
-              if(!(w.existing&&w.existing.spId)){
-                try{ var _cc=await flowGet('FT_Cola_Estacion','',5000); var _ch=(_cc.value||[]).find(function(it){var f=it.fields||{}; return String(f.Op_ID||'')===String(w.op.id);}); if(_ch) w.existing={spId:String(_ch.id),pos:w.op._colaPos}; }catch(_e){}
-              }
-            }
-            try{
-              if(w.existing&&w.existing.spId){
-                await spEscribir('FT_Cola_Estacion',{Posicion:w.op._colaPos,Activo:false},parseInt(w.existing.spId));
-              } else {
-                var _newColaRes=await spEscribir('FT_Cola_Estacion',
-                  {Title:w.op.estacion,OF_SAP:w.sap,Op_ID:w.op.id,Posicion:w.op._colaPos,Tipo_Cola:'normal',Activo:false},null);
-                if(_newColaRes&&_newColaRes.id) w.op._queueSpId=_newColaRes.id;
-              }
-              console.log('  ✅ Cola:',w.op.id,'pos='+w.op._colaPos);
-              _saved=true;
-            }catch(e){console.warn('  ❌ Cola error (intento '+(_cr+1)+'):',w.op.id,e.message);}
-          }
-          if(!_saved) _failedCola.push(w);
-          if(ci<_colaWrites.length-1) await new Promise(function(r){setTimeout(r,300);});
-          if((ci+1)%5===0) showLoadingModal('Guardando programación',
-            'Paso 2/3: Cola '+(ci+1)+'/'+_colaWrites.length+'\nNo cierres esta ventana.');
-        }
-        if(_failedCola.length>0) console.warn('⚠️ Cola fallida:',_failedCola.length,'ops');
+        // Cola desactivada: ya no se asignan posiciones en FT_Cola_Estacion (el número es solo de display, al vuelo).
 
         // ══ STEP 3: Save Programado_Hoy / Status / Fecha_Entrega / Cantidad ══
         // Uses spEscribir (Flow) — Graph API direct fails for users without
         // direct SP token scope. Flow uses its own connection independent of user.
-        showLoadingModal('Guardando programación','Paso 3/3: Actualizando estado de OFs...\nCasi listo.');
+        showLoadingModal('Guardando programación','Paso 2/2: Actualizando estado de OFs...\nCasi listo.');
         try {
           // Fetch OF SP IDs via Flow (same as initial data load)
           var _ofFlowRes = await flowGet('FT_OrdenesFabricacion','',2000).catch(function(){return {value:[]};});
@@ -11658,7 +11831,7 @@ function confirmProgMain() {
 
         // ── Verificación post-registro (Fase B): detectar ops faltantes o duplicadas ──
         try{
-          var _verRes = await flowGet('FT_Operaciones','',5000).catch(function(){return {value:[]};});
+          var _verRes = await flowGet('FT_Operaciones','',15000).catch(function(){return {value:[]};});
           var _problemas = [];
           _newSapsSorted.forEach(function(sap){
             var _esperado = (_opsSnapshot[sap]||[]).length;
@@ -13226,7 +13399,7 @@ function saveTplModal(){
                   return op.nombre !== _dOp.nombre;
                 });
                 // Eliminar de cola en SP
-                var _qRes = await flowGet('FT_Cola_Estacion','',5000);
+                var _qRes = await flowGet('FT_Cola_Estacion','',15000);
                 (_qRes&&_qRes.value||[]).forEach(async function(qItem){
                   var qf=qItem.fields||qItem;
                   if(qf.Estacion===_dOp.estacion && qf.OF_SAP===_aof.of_sap){
@@ -15074,7 +15247,7 @@ function _kpiFilterOverlay(show, msg){
   if(!ov){
     ov=document.createElement('div'); ov.id='kpi-filter-overlay';
     ov.style.cssText='position:fixed;inset:0;z-index:99998;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);cursor:progress;';
-    ov.innerHTML='<div style="background:#161b22;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:16px 24px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 28px rgba(0,0,0,.5);">'+
+    ov.innerHTML='<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 24px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 28px rgba(0,0,0,.5);">'+
       '<span style="display:inline-block;width:20px;height:20px;border:3px solid rgba(255,255,255,.2);border-top-color:#58a6ff;border-radius:50%;animation:kpispin .7s linear infinite;"></span>'+
       '<span id="kpi-overlay-msg" style="color:#e6edf3;font-size:.85rem;font-weight:600;">Filtrando…</span></div>';
     document.body.appendChild(ov);
@@ -16219,6 +16392,7 @@ function qmgrMove(idx, dir){
 
 // Save Cola position to both FT_Operaciones and FT_Cola_Estacion for a station queue
 async function portalSaveColaToSP(estacion){
+  return; // Cola desactivada.
   if(!FT_SITE_ID) return;
   var q = sqGetQueue(estacion);
   console.log('💾 Guardando cola SP — estación:', estacion, '|', q.length, 'ops');
@@ -16228,7 +16402,7 @@ async function portalSaveColaToSP(estacion){
   // Always reload _queueSpIdCache from SP to get latest item IDs
   window._queueSpIdCache = {};
   try {
-    var existRes = await flowGet('FT_Cola_Estacion', '', 5000);
+    var existRes = await flowGet('FT_Cola_Estacion', '', 15000);
     (existRes.value||[]).forEach(function(item){
       if(item.fields && item.fields.Op_ID) window._queueSpIdCache[item.fields.Op_ID] = item.id;
     });
@@ -17344,15 +17518,18 @@ async function ftRptLoad() {
   if(contenido) contenido.style.display='none';
   try {
     var empty=function(){return{value:[]};};
-    var res=await Promise.all([flowGet('FT_OrdenesFabricacion','',2000).catch(empty),flowGet('FT_Operaciones','',5000).catch(empty)]);
-    _rptData.ofs=(res[0].value||[]).map(function(i){
+    var ofsR=await flowGet('FT_OrdenesFabricacion','',2000).catch(empty);
+    _rptData.ofs=(ofsR.value||[]).map(function(i){
       var f=i.fields||{};
       return{id:i.id,of_sap:f.OF_SAP||f.Title||'',pedido:f.Numero_Pedido||f.Pedido||'',cliente:f.Cliente||'',
         articulo:f.Numero_Articulo||'',
         descripcion:f.Descripcion_Articulo||'',cantidad:parseFloat(String(f.Cantidad||'').replace(',','.'))||0,status:f.Status||'Sin programar',
         fecha_prog:(f.Fecha_Programacion||'').split('T')[0],fecha_entrega:(f.Fecha_Entrega||'').split('T')[0],prioridad:f.Prioridad||'Normal'};
     }).filter(function(of){var s=(of.status||'').toLowerCase();return s!=='cerrado'&&s!=='pedido cancelado'&&s!=='cerrada';});
-    _rptData.ops=(res[1].value||[]).map(function(i){
+    // OPTIMIZADO: traer operaciones SOLO de las OFs no cerradas que se mostrarán en el reporte.
+    var _rptSaps=_rptData.ofs.map(function(o){return o.of_sap;}).filter(Boolean);
+    var opsR=_rptSaps.length ? await ftLeerPorOFs('FT_Operaciones', _rptSaps, 15000).catch(empty) : {value:[]};
+    _rptData.ops=(opsR.value||[]).map(function(i){
       var f=i.fields||{};
       var ayRaw=f.Ayudantes_JSON||f.Ayudantes||'';
       var ayudantes=ayRaw?ayRaw.split(',').map(function(s){return s.trim();}).filter(Boolean):[];
@@ -18542,7 +18719,7 @@ function ftRptPDFCodigosChooser(){
   var ex=document.getElementById('rptcod-modo-modal'); if(ex) ex.remove();
   var d=document.createElement('div'); d.id='rptcod-modo-modal';
   d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px;';
-  d.innerHTML='<div style="background:#161b22;border:1px solid rgba(255,255,255,.14);border-radius:14px;width:min(430px,94vw);padding:20px;">'+
+  d.innerHTML='<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;width:min(430px,94vw);padding:20px;">'+
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">'+
       '<div style="font-weight:700;font-size:1rem;color:#e6edf3;">🔳 PDF con códigos</div>'+
       '<button onclick="_rptCodModoClose()" style="background:none;border:none;color:#8b949e;font-size:1.3rem;cursor:pointer;line-height:1;">✕</button>'+
@@ -18572,7 +18749,7 @@ function _ftRptShowPrintPreview(doc, fname){
   var d=document.createElement('div'); d.id='ftrpt-print-modal';
   d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px;';
   d.innerHTML=
-    '<div style="background:#161b22;border:1px solid rgba(255,255,255,.14);border-radius:14px;width:min(900px,96vw);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;">'+
+    '<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;width:min(900px,96vw);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;">'+
       '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.1);">'+
         '<div style="font-weight:700;font-size:1rem;color:#e6edf3;">🖨 Imprimir — Operaciones con código QR</div>'+
         '<button onclick="_ftRptClosePrint()" style="background:none;border:none;color:#8b949e;font-size:1.4rem;cursor:pointer;line-height:1;">✕</button>'+
@@ -19085,7 +19262,7 @@ window._ftRptDoPrint=_ftRptDoPrint;
     var d=document.createElement('div');
     d.id='fab-load-overlay';
     d.style.cssText='display:none;position:fixed;inset:0;z-index:99000;background:rgba(3,8,16,.72);flex-direction:column;align-items:center;justify-content:center;gap:16px;';
-    d.innerHTML='<span class="fab-spinner"></span><div style="color:var(--text,#e6edf3);font-size:.9rem;font-weight:600;">Cargando datos de Fabricación…</div>';
+    d.innerHTML='<span class="fab-spinner"></span><div style="color:#ffffff;font-size:.9rem;font-weight:600;">Cargando datos de Fabricación…</div>';
     document.body.appendChild(d);
   }
   window._fabShowLoadOverlay=function(){ ensure(); var o=document.getElementById('fab-load-overlay'); if(o) o.style.display='flex'; };

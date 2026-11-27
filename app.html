@@ -3592,7 +3592,7 @@ function renderHist(){
     var totalMins=done.reduce(function(s,x){return s+(x.op.mins||0);},0);
     var pct=Math.round(activeOps/maxOps*100);
     var isMant=ss.status==='mantenimiento';
-    var borderCol=isMant?'rgba(239,68,68,.4)':running.length?'rgba(46,160,67,.35)':paused.length?'rgba(245,158,11,.4)':'rgba(255,255,255,.07)';
+    var borderCol=isMant?'rgba(239,68,68,.4)':running.length?'rgba(46,160,67,.35)':paused.length?'rgba(245,158,11,.4)':'rgba(140,155,170,.35)';
     var bgCol=isMant?'rgba(239,68,68,.04)':running.length?'rgba(46,160,67,.04)':paused.length?'rgba(245,158,11,.04)':'transparent';
     h+='<div style="border:1px solid '+borderCol+';background:'+bgCol+';border-radius:8px;padding:10px 12px;margin-bottom:8px;">';
     h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">';
@@ -4697,8 +4697,8 @@ function appConfirmReanudar(){
           newOp._spId = res && res.id ? res.id : null;
           newOp.isTemplate = false;
           console.log('✅ Turno B creado en SP tecnico:'+nuevoTech+' pzas:'+pzRest);
-          // 2b. Register Turno B in FT_Cola_Estacion
-          if(newOp.estacion){
+          // 2b. Cola desactivada (app): ya no se registra FT_Cola_Estacion en Turno B
+          if(false){
             var colFields2={
               Title:    ctx.of_sap+'_'+newOp.id, OF_SAP: ctx.of_sap, Op_ID: newOp.id,
               Estacion: newOp.estacion, Posicion: 999,
@@ -7129,7 +7129,7 @@ function renderHist(){
     var totalMins=done.reduce(function(s,x){return s+(x.op.mins||0);},0);
     var pct=activeOps2?Math.round(activeOps2/maxOps2b*100):0;
     var isMant=ss.status==='mantenimiento';
-    var borderCol=isMant?'rgba(239,68,68,.4)':running.length?'rgba(46,160,67,.35)':paused2.length?'rgba(245,158,11,.4)':'rgba(255,255,255,.07)';
+    var borderCol=isMant?'rgba(239,68,68,.4)':running.length?'rgba(46,160,67,.35)':paused2.length?'rgba(245,158,11,.4)':'rgba(140,155,170,.35)';
     var bgCol=isMant?'rgba(239,68,68,.04)':running.length?'rgba(46,160,67,.04)':paused2.length?'rgba(245,158,11,.04)':'transparent';
     h2+='<div style="border:1px solid '+borderCol+';background:'+bgCol+';border-radius:8px;padding:10px 12px;margin-bottom:8px;">';
     h2+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">';
@@ -8827,7 +8827,7 @@ async function _appLoadDataFromSP_impl() {
       appFlowGet('FT_Operaciones', 15000).catch(emptyFn),
       appFlowGet('FT_Tecnicos', 200).catch(emptyFn),
       appFlowGet('FT_Estaciones', 100).catch(emptyFn),
-      appFlowGet('FT_Cola_Estacion', 15000).catch(emptyFn),
+      Promise.resolve({value:[]}), // Cola desactivada (app): no se lee FT_Cola_Estacion
       appFlowGet('FT_Status_Estacion', 100).catch(emptyFn),
       appFlowGet('FT_Timers', 2000).catch(emptyFn),
       appFlowGet('FT_Plantillas_Operaciones', 500).catch(emptyFn),
@@ -9672,6 +9672,7 @@ async function _doSaveTimerToSP(key) {
 
 // ── Save FT_Cola_Estacion from app ──────────────────────────
 async function appSaveQueueToSP(of_sap) {
+  return; // Cola desactivada (app): ya no se escribe FT_Cola_Estacion.
   // _colaPos = absolute position in SP (never recalculated, only set on creation or explicit reorder)
   // op.cola  = relative display rank (recalculated locally by sqSyncColaNumbers)
   try {
@@ -13468,7 +13469,7 @@ function monTurnoDoTraspaso(of, op, nuevoTech, nuevosAyud) {
       var res = await appFlowEscribir('FT_Operaciones', 'crear', 0, postFields);
       newOp._spId = res && res.id ? res.id : null;
       if (typeof appSaveTimerToSP === 'function') appSaveTimerToSP(of.of_sap + '_' + newOp.id).catch(function(){});
-      if (newOp.estacion) {
+      if (false) { // Cola desactivada (app)
         var _posB = op._colaPos || 999; // heredar la posición del turno A para que quede en el lugar correcto
         appFlowEscribir('FT_Cola_Estacion', 'crear', 0, {
           Title: of.of_sap+'_'+newOp.id, OF_SAP: of.of_sap, Op_ID: newOp.id,
@@ -14550,7 +14551,7 @@ function renderHist(){
     var totalMins=done.reduce(function(s,x){return s+(x.op.mins||0);},0);
     var pct=Math.round(activeOps/maxOps*100);
     var isMant=ss.status==='mantenimiento';
-    var borderCol=isMant?'rgba(239,68,68,.4)':running.length?'rgba(46,160,67,.35)':paused.length?'rgba(245,158,11,.4)':'rgba(255,255,255,.07)';
+    var borderCol=isMant?'rgba(239,68,68,.4)':running.length?'rgba(46,160,67,.35)':paused.length?'rgba(245,158,11,.4)':'rgba(140,155,170,.35)';
     var bgCol=isMant?'rgba(239,68,68,.04)':running.length?'rgba(46,160,67,.04)':paused.length?'rgba(245,158,11,.04)':'transparent';
     h+='<div style="border:1px solid '+borderCol+';background:'+bgCol+';border-radius:8px;padding:10px 12px;margin-bottom:8px;">';
     h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">';
@@ -15603,8 +15604,8 @@ function appConfirmReanudar(){
           newOp._spId = res && res.id ? res.id : null;
           newOp.isTemplate = false;
           console.log('✅ Turno B creado en SP tecnico:'+nuevoTech+' pzas:'+pzRest);
-          // 2b. Register Turno B in FT_Cola_Estacion
-          if(newOp.estacion){
+          // 2b. Cola desactivada (app): ya no se registra FT_Cola_Estacion en Turno B
+          if(false){
             var colFields2={
               Title:    ctx.of_sap+'_'+newOp.id, OF_SAP: ctx.of_sap, Op_ID: newOp.id,
               Estacion: newOp.estacion, Posicion: 999,
@@ -18167,7 +18168,7 @@ function renderHist(){
     var totalMins=done.reduce(function(s,x){return s+(x.op.mins||0);},0);
     var pct=activeOps2?Math.round(activeOps2/maxOps2b*100):0;
     var isMant=ss.status==='mantenimiento';
-    var borderCol=isMant?'rgba(239,68,68,.4)':running.length?'rgba(46,160,67,.35)':paused2.length?'rgba(245,158,11,.4)':'rgba(255,255,255,.07)';
+    var borderCol=isMant?'rgba(239,68,68,.4)':running.length?'rgba(46,160,67,.35)':paused2.length?'rgba(245,158,11,.4)':'rgba(140,155,170,.35)';
     var bgCol=isMant?'rgba(239,68,68,.04)':running.length?'rgba(46,160,67,.04)':paused2.length?'rgba(245,158,11,.04)':'transparent';
     h2+='<div style="border:1px solid '+borderCol+';background:'+bgCol+';border-radius:8px;padding:10px 12px;margin-bottom:8px;">';
     h2+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">';
@@ -19216,7 +19217,7 @@ async function appReloadOpsFromSP() {
     // Load FT_Cola_Estacion to get authoritative queue positions
     // Only every 3rd poll cycle (~90s) to reduce Flow action consumption
     window._colaReloadCount = (window._colaReloadCount||0) + 1;
-    var _shouldReloadCola = (window._colaReloadCount % 3 === 1); // 1, 4, 7... (every 3 cycles)
+    var _shouldReloadCola = false; // Cola desactivada (app): el número se calcula al vuelo
     if (_shouldReloadCola) try {
       var colaEstRes = await appFlowGet('FT_Cola_Estacion', 15000);
       // Build posicion map: Op_ID → {posicion, spId}

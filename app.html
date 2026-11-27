@@ -99,6 +99,12 @@ html[data-theme="claro"] #monitor-screen [style*="#111820"],
 html[data-theme="claro"] #monitor-screen [style*="#16202b"]{ background:#ffffff !important; }
 /* HOY: tarjetas de operación desplegadas (.opr) en claro */
 html[data-theme="claro"] .opr{ background:#ffffff !important; border-color:#d7dee6 !important; }
+/* Conservar el color de estado del contorno en claro (si no, running/pausado se ven en blanco) */
+html[data-theme="claro"] .opr.running{ border-color:var(--agreen) !important; background:rgba(46,160,67,.07) !important; }
+html[data-theme="claro"] .opr.paused{ border-color:var(--ayellow) !important; background:rgba(184,134,11,.06) !important; }
+html[data-theme="claro"] .opr.validating{ border-color:#8b5cf6 !important; background:rgba(139,92,246,.06) !important; }
+html[data-theme="claro"] .opr.rejected{ border-color:#cf3333 !important; background:rgba(207,51,51,.05) !important; }
+html[data-theme="claro"] .opr.op_concluded{ border-color:#f59e0b !important; background:rgba(245,158,11,.07) !important; }
 /* Paneles/dropdowns oscuros en línea dentro de la app → claros (p. ej. filtro de estaciones del reporte) */
 html[data-theme="claro"] #app-shell-mobile [style*="#0d1117"],
 html[data-theme="claro"] #app-shell-mobile [style*="#161b22"],

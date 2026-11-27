@@ -8732,15 +8732,10 @@ async function appFlowGet(lista, top) {
   top = top || 500;
   // Ruta rápida Graph: si el usuario tiene (o podría tener) acceso a esta lista.
   _appGraphCapLoad();
-  if (window._SP_GRAPH_DIRECT_ENABLED_APP && window._appGraphCap[lista] !== false) {
-    try {
-      var _gr = await _appSpGraphLeerLista(lista, top);
-      if (window._appGraphCap[lista] !== true) { window._appGraphCap[lista]=true; _appGraphCapSave(); console.log('[SP ruteo app] '+lista+' → Graph directo'); }
-      return _gr;
-    } catch(ge) {
-      if (ge && ge._authFail) { window._appGraphCap[lista]=false; _appGraphCapSave(); console.log('[SP ruteo app] '+lista+' → flujo (sin permiso Graph)'); }
-      // otro error de Graph → caemos al flujo sin marcar
-    }
+  if (window._SP_GRAPH_DIRECT_ENABLED_APP) {
+    // Lectura SIEMPRE por Graph directo (todos los usuarios tienen acceso; sin Power Automate).
+    window._appGraphCap[lista] = true;
+    return await _appSpGraphLeerLista(lista, top);
   }
   const ctrl = new AbortController();
   const tid = setTimeout(function(){ ctrl.abort(); }, 20000);
@@ -8783,9 +8778,10 @@ async function appFlowGet(lista, top) {
 
 async function appFlowEscribir(lista, operacion, itemId, datos) {
   // Ruta rápida Graph: solo si YA confirmamos lectura Graph en esa lista (no arriesgar a ciegas).
-  if (window._SP_GRAPH_DIRECT_ENABLED_APP && window._appGraphCap[lista] === true) {
-    try { return await _appSpGraphEscribirLista(lista, operacion, itemId, datos); }
-    catch(ge){ if(ge&&ge._authFail){ window._appGraphCap[lista]=false; _appGraphCapSave(); console.log('[SP ruteo app] '+lista+' escritura → flujo'); } else { throw ge; } }
+  if (window._SP_GRAPH_DIRECT_ENABLED_APP) {
+    // Todos los usuarios tienen Graph directo → escribir SIEMPRE por Graph (sin Power Automate).
+    window._appGraphCap[lista] = true;
+    return await _appSpGraphEscribirLista(lista, operacion, itemId, datos);
   }
   var payload = { lista: lista, operacion: operacion, itemId: itemId || 0, datos: datos };
   console.log('[FlowEscribir] '+lista+' op='+operacion+' itemId='+itemId+' datos_keys='+Object.keys(datos||{}).join(','));

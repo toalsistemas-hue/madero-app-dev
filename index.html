@@ -6906,15 +6906,11 @@ async function flowGet(lista, filtro, top) {
   top    = top    || 500;
   // Ruta rápida Graph: solo para lecturas sin filtro y si esa lista no está marcada como "solo flujo".
   _graphCapLoad();
-  if (window._SP_GRAPH_DIRECT_ENABLED && !filtro && window._graphCap[lista] !== false) {
-    try {
-      var _gr = await _spGraphLeerLista(lista, top);
-      if (window._graphCap[lista] !== true) { window._graphCap[lista] = true; _graphCapSave(); console.log('[SP ruteo] '+lista+' → Graph directo'); }
-      return _gr;
-    } catch(ge) {
-      if (ge && ge._authFail) { window._graphCap[lista] = false; _graphCapSave(); console.log('[SP ruteo] '+lista+' → flujo (sin permiso Graph)'); }
-      // Cualquier otro error de Graph: caemos al flujo sin marcar (reintentará Graph luego).
-    }
+  if (window._SP_GRAPH_DIRECT_ENABLED && !filtro) {
+    // Lectura SIEMPRE por Graph directo (todos los usuarios tienen acceso; sin Power Automate).
+    // _spGraphLeerLista ya reintenta internamente el throttling (429/503). En error real, propaga.
+    window._graphCap[lista] = true;
+    return await _spGraphLeerLista(lista, top);
   }
   const controller = new AbortController();
   const tid = setTimeout(function(){ controller.abort(); }, 25000);
@@ -6963,13 +6959,11 @@ async function flowGet(lista, filtro, top) {
 async function flowEscribir(lista, operacion, itemId, datos) {
   // Ruta rápida Graph: solo si YA confirmamos acceso de lectura Graph a esa lista
   // (no arriesgamos escrituras a ciegas). Si el permiso cambió (401/403), caemos al flujo.
-  if (window._SP_GRAPH_DIRECT_ENABLED && window._graphCap[lista] === true) {
-    try {
-      return await _spGraphEscribirLista(lista, operacion, itemId, datos);
-    } catch(ge) {
-      if (ge && ge._authFail) { window._graphCap[lista] = false; _graphCapSave(); console.log('[SP ruteo] '+lista+' escritura → flujo (sin permiso Graph)'); }
-      else { throw ge; } // otro error: no reintentar por flujo para evitar doble escritura
-    }
+  if (window._SP_GRAPH_DIRECT_ENABLED) {
+    // Todos los usuarios tienen acceso directo a las listas → escribir SIEMPRE por Graph (sin Power Automate).
+    // (Si se pone window._SP_GRAPH_DIRECT_ENABLED=false, cae al flujo de abajo como respaldo manual.)
+    window._graphCap[lista] = true;
+    return await _spGraphEscribirLista(lista, operacion, itemId, datos);
   }
   const res = await fetch(FLOW_URL_ESCRIBIR, {
     method:  'POST',
@@ -11514,13 +11508,14 @@ function confirmProgMain() {
   // Validar que OFs programadas tengan los campos obligatorios
   var errores = [];
 
-  // ── Advertencia: ops sin estación asignada ───────────────────────────────
+  // ── Advertencia: ops sin estación asignada (SOLO las OFs que se registran ahora) ──
   var _opsWarn = [];
-  DB.ofs.filter(function(of){ return of.programadoHoy; }).forEach(function(of){
-    var aof = DB.activeOFs.find(function(a){ return a.of_sap === of.of_sap; });
+  Object.keys(PENDING_PROG||{}).forEach(function(sap){
+    if (!PENDING_PROG[sap] || PENDING_PROG[sap].programadoHoy !== true) return;
+    var aof = DB.activeOFs.find(function(a){ return a.of_sap === sap; });
     if (!aof) return;
     aof.ops.forEach(function(op){
-      if (!op.estacion) _opsWarn.push('OF ' + of.of_sap + ' · Op ' + (aof.ops.indexOf(op)+1) + ': ' + (op.nombre||op.id));
+      if (!op.estacion) _opsWarn.push('OF ' + sap + ' · Op ' + (aof.ops.indexOf(op)+1) + ': ' + (op.nombre||op.id));
     });
   });
   if (_opsWarn.length > 0) {

@@ -2548,6 +2548,21 @@ var APP_PANTALLAS_FALLBACK = [
   { PantallaID: 'MonitorEstacion', Nombre: 'Monitor de Estación', Icono_App: '📺', Descripcion: 'Monitor fijo de producción para operadores', Color: '#1B5E20' }
 ];
 
+// Registro interno de los módulos conocidos. Permite pintar el menú con solo los IDs
+// asignados al puesto (FT_PuestosMovil.Pantallas), SIN depender de que la lectura de
+// FT_PantallasMovil tenga éxito (throttling/permiso). FT_PantallasMovil, si está
+// disponible, solo enriquece/sobrescribe estos valores.
+var APP_PANTALLAS_REGISTRY = {
+  'FabTracker':         { PantallaID:'FabTracker',         Nombre:'FabTracker',          Icono_App:'🏭', Descripcion:'Seguimiento de Fabricaciones', Color:'#1565C0' },
+  'MonitorEstacion':    { PantallaID:'MonitorEstacion',    Nombre:'Monitor de Estación',  Icono_App:'📺', Descripcion:'Monitor fijo de producción', Color:'#1B5E20' },
+  'Garantias':          { PantallaID:'Garantias',          Nombre:'Garantías',            Icono_App:'🛡️', Descripcion:'Seguimiento de garantías', Color:'#00528b' },
+  'TicketsIngenieria':  { PantallaID:'TicketsIngenieria',  Nombre:'Tickets',              Icono_App:'🛠️', Descripcion:'Tickets de Ingeniería', Color:'#00528b' },
+  'SolicitarTicket':    { PantallaID:'SolicitarTicket',    Nombre:'Solicitar Ticket',     Icono_App:'📝', Descripcion:'Levantar un ticket a Ingeniería', Color:'#1565C0' },
+  'TicketsIyD':         { PantallaID:'TicketsIyD',         Nombre:'Tickets I+D',          Icono_App:'🔬', Descripcion:'Tickets de I+D', Color:'#00528b' },
+  'SolicitarTicketIyD': { PantallaID:'SolicitarTicketIyD', Nombre:'Solicitar Ticket I+D', Icono_App:'📝', Descripcion:'Levantar un ticket a I+D', Color:'#1565C0' }
+};
+function _appPantIdNorm(x){ return (typeof x === 'string') ? x : (x && (x.pantallaID||x.PantallaID||x.id)) || ''; }
+
 async function appShowLauncher() {
   var shell    = document.getElementById('app-shell-mobile');
   var launcher = document.getElementById('app-launcher');
@@ -2589,43 +2604,99 @@ async function appRenderLauncher() {
   if (grid)    grid.innerHTML    = '';
   if (loading) loading.style.display = 'block';
 
-  var pantallas = APP_PANTALLAS_FALLBACK;
+  // Clave de caché del último menú bueno (por usuario, para no mezclar en equipos compartidos)
+  var _lauCacheKey = 'app_pantallas_cache_' + ((APP_USER_PROFILE && APP_USER_PROFILE.email) || '');
+  function _lauLeerCache(){
+    try { var c = localStorage.getItem(_lauCacheKey); if(c){ var a = JSON.parse(c); if(Array.isArray(a) && a.length) return a; } } catch(e){}
+    return null;
+  }
+
+  // Por defecto, SIN módulos. Nunca mostramos FabTracker/Monitor "por si acaso":
+  // si el usuario no tiene acceso o no se puede determinar, el menú queda vacío.
+  var pantallas = [];
+  var _resolved = false;   // true solo si la lectura del puesto tuvo éxito
+  var _readFailed = false; // true si alguna lectura de SP falló (throttling/permiso)
   try {
     var siteId = await appGetSiteId();
     // Cargar pantallas del puesto del usuario desde FT_PuestosMovil
     if (APP_USER_PROFILE && APP_USER_PROFILE.puestoMovilID) {
-      // $filter + $expand returns 400 in SP — load all and filter client-side
-      var pAllRes = await appGraphGet(
-        'sites/'+siteId+'/lists/FT_PuestosMovil/items?$expand=fields&$top=200'
-      ).catch(function(){ return null; });
-      var pMatch = pAllRes && pAllRes.value
-        ? pAllRes.value.find(function(i){ return (i.fields.PuestoID||'') === APP_USER_PROFILE.puestoMovilID; })
+      // 1) Preferir los IDs ya cargados en el perfil (sin lectura extra de FT_PuestosMovil).
+      var pantallasIDs = (APP_USER_PROFILE.pantallasMovil && APP_USER_PROFILE.pantallasMovil.length)
+        ? APP_USER_PROFILE.pantallasMovil.slice()
         : null;
-      var pRes = pMatch ? { value: [pMatch] } : null;
-      if (pRes && pRes.value && pRes.value[0]) {
-        var pantallasJSON = pRes.value[0].fields.Pantallas || '[]';
-        var pantallasIDs  = [];
-        try { pantallasIDs = JSON.parse(pantallasJSON); } catch(e) {}
 
-        if (pantallasIDs.length) {
-          // Cargar detalles de las pantallas desde FT_PantallasMovil
-          var panRes = await appGraphGet(
-            'sites/'+siteId+'/lists/FT_PantallasMovil/items?$expand=fields&$top=50'
-          ).catch(function(){ return null; });
-          if (panRes && panRes.value) {
-            var todasPantallas = panRes.value.map(function(i){ return i.fields; });
-            pantallas = todasPantallas.filter(function(p){
-              return pantallasIDs.indexOf(p.PantallaID) >= 0;
-            });
-            if (!pantallas.length) pantallas = APP_PANTALLAS_FALLBACK;
-          }
+      // 2) Si el perfil no trae los IDs, leer FT_PuestosMovil ahora.
+      if (pantallasIDs === null) {
+        var pAllRes = await appGraphGet(
+          'sites/'+siteId+'/lists/FT_PuestosMovil/items?$expand=fields&$top=200'
+        ).catch(function(){ return null; });
+        if (pAllRes === null) _readFailed = true;
+        var pMatch = pAllRes && pAllRes.value
+          ? pAllRes.value.find(function(i){ return (i.fields.PuestoID||'') === APP_USER_PROFILE.puestoMovilID; })
+          : null;
+        if (pMatch) {
+          pantallasIDs = [];
+          try { pantallasIDs = JSON.parse(pMatch.fields.Pantallas||'[]').map(_appPantIdNorm).filter(function(x){return x;}); } catch(e) {}
         }
       }
+
+      if (pantallasIDs && pantallasIDs.length) {
+        // FT_PantallasMovil solo ENRIQUECE (opcional). No dependemos de su lectura:
+        // los módulos conocidos se pintan desde APP_PANTALLAS_REGISTRY con solo el ID.
+        var _panMap = {};
+        var panRes = await appGraphGet(
+          'sites/'+siteId+'/lists/FT_PantallasMovil/items?$expand=fields&$top=50'
+        ).catch(function(){ return null; });
+        if (panRes && panRes.value) {
+          panRes.value.forEach(function(i){ var f=i.fields||{}; if(f.PantallaID) _panMap[f.PantallaID]=f; });
+        }
+        var _built = pantallasIDs.map(function(id){
+          return _panMap[id] || APP_PANTALLAS_REGISTRY[id] || null;
+        }).filter(function(x){ return x; });
+        if (_built.length) { pantallas = _built; _resolved = true; }
+      } else if (pantallasIDs && !pantallasIDs.length) {
+        // El puesto existe pero no tiene pantallas asignadas: lectura válida, sin extras.
+        _resolved = true;
+      }
+    } else {
+      // Usuario sin puesto móvil asignado: menú vacío (sin acceso a pantallas).
+      _resolved = true;
     }
   } catch(e) {
-    console.warn('[Launcher] Usando pantallas fallback:', e.message);
-    pantallas = APP_PANTALLAS_FALLBACK;
+    console.warn('[Launcher] Error leyendo pantallas:', e.message);
+    _readFailed = true;
   }
+
+  try {
+    console.log('[Launcher] email:', (APP_USER_PROFILE&&APP_USER_PROFILE.email),
+      '| puestoMovilID:', (APP_USER_PROFILE&&APP_USER_PROFILE.puestoMovilID),
+      '| pantallasMovil:', (APP_USER_PROFILE&&APP_USER_PROFILE.pantallasMovil),
+      '| resuelto:', _resolved, '| falloLectura:', _readFailed,
+      '| menu:', pantallas.map(function(p){return p.PantallaID||p.pantallaID;}));
+  } catch(e){}
+
+  if (_resolved) {
+    // Lectura buena → recordar este menú para futuros arranques con throttling.
+    try { localStorage.setItem(_lauCacheKey, JSON.stringify(pantallas)); } catch(e){}
+  } else if (_readFailed) {
+    // No se pudo leer (throttling/permiso): usar el último menú bueno en vez del fallback pelón.
+    var _cache = _lauLeerCache();
+    if (_cache) { pantallas = _cache; console.warn('[Launcher] Usando menú en caché por fallo de lectura.'); }
+  }
+
+  // FabTracker + Monitor: visibles solo para quien tiene un ROL REAL de FabTracker
+  // (supervisor/calidad) o es administrador. Un usuario 'readonly' (p. ej. solo Garantías)
+  // NO los ve. Los módulos asignados por puesto (Garantías/Tickets) ya vienen de arriba.
+  try{
+    var _rol = (APP_USER_PROFILE && APP_USER_PROFILE.role) || '';
+    var _tieneFabTracker = (APP_USER_PROFILE && APP_USER_PROFILE.esAdmin) ||
+      (_rol && _rol !== 'readonly' && APP_ROLE_CONFIG[_rol]);
+    function _yaTiene(id){ return pantallas.some(function(p){ return (p.PantallaID||p.pantallaID)===id; }); }
+    if (_tieneFabTracker) {
+      if (!_yaTiene('FabTracker'))      pantallas = pantallas.concat([APP_PANTALLAS_REGISTRY['FabTracker']]);
+      if (!_yaTiene('MonitorEstacion')) pantallas = pantallas.concat([APP_PANTALLAS_REGISTRY['MonitorEstacion']]);
+    }
+  }catch(_f){}
 
   // Garantías móvil: para administradores, añadir el acceso aunque no esté en su puesto (para pruebas/soporte).
   // Para el técnico, agrégala como pantalla en FT_PantallasMovil y asígnala a su puesto móvil.
@@ -2653,6 +2724,18 @@ async function appRenderLauncher() {
 
   if (loading) loading.style.display = 'none';
   if (!grid) return;
+
+  // Sin módulos: mostrar mensaje (nunca FabTracker/Monitor por defecto).
+  if (!pantallas.length) {
+    var _msg = _readFailed
+      ? 'No se pudieron cargar tus módulos. Revisa tu conexión e inténtalo de nuevo; si continúa, contacta al administrador.'
+      : 'No tienes módulos asignados. Contacta al administrador para solicitar acceso.';
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:36px 18px;color:#8b949e;">' +
+      '<div style="font-size:2rem;margin-bottom:10px;">🔒</div>' +
+      '<div style="font-size:.85rem;line-height:1.5;">'+_msg+'</div>' +
+      '</div>';
+    return;
+  }
 
   // Renderizar grid de apps (siempre mostramos el launcher aunque haya 1 pantalla)
   grid.innerHTML = pantallas.map(function(p) {
@@ -4309,15 +4392,58 @@ async function appOmitirOp(sap, opId) {
   // mientras SharePoint termina de propagar el cambio.
   op._localStatus = 'omitida'; op._localStatusAt = Date.now();
   renderApp();
+  var _persisted = false;
   try {
     // Esperar a que termine el guardado en SP antes de permitir otra omisión
     if (typeof appSaveOpToSP === 'function') { await appSaveOpToSP(sap, opId); }
+    // GARANTÍA: leer la fila real en SP y confirmar que quedó 'omitida' (evita el revert por
+    // _spId viejo o filas duplicadas). Si alguna fila sigue en otro estatus, la corrige.
+    _persisted = await _appEnsureOmit(sap, opId, _omitCmt);
     if (typeof fireSync === 'function') fireSync('app', 'op_omitida', {of_sap: sap, op_id: opId});
   } catch(e){ console.warn('SP omitir error:', e.message); }
   finally {
     _appOmitiendo = false;
     _appHideOmitOverlay();
   }
+  if (!_persisted) {
+    // No se pudo confirmar en SharePoint → avisar y refrescar el estado real para no dejar un falso 'omitida'.
+    alert('⚠️ No se pudo confirmar la omisión en SharePoint. Verifica tu conexión e inténtalo de nuevo.');
+    op._localStatus = null; op._localStatusAt = 0;
+  }
+}
+// Lee las filas de FT_Operaciones de esta operación y garantiza que queden en 'omitida'.
+// Devuelve true si al menos una fila quedó/estaba en 'omitida'.
+async function _appEnsureOmit(sap, opId, comment){
+  try{
+    // Leer SOLO las operaciones de ESTA OF (filtro en servidor) en vez de las ~15000 → muchísimas
+    // menos peticiones (evita disparar el throttling 429).
+    var items=[];
+    try{
+      var sid=await appGetSiteId(); var tok=await appGetToken();
+      var url='https://graph.microsoft.com/v1.0/sites/'+sid+'/lists/FT_Operaciones/items?$expand=fields&$top=200&$filter=fields/OF_SAP eq \''+String(sap).replace(/'/g,"''")+'\'';
+      var r=await fetch(url,{headers:{Authorization:'Bearer '+tok,'Prefer':'HonorNonIndexedQueriesWarningMayFailRandomly'}});
+      if(r.ok){ var d=await r.json(); items=(d.value||[]); }
+    }catch(fe){ console.warn('[ensureOmit] filtro', fe&&fe.message); }
+    // Respaldo: si el filtro no devolvió nada (índice ausente, etc.), leer todo una vez.
+    if(!items.length){ var res=await appFlowGet('FT_Operaciones', 15000); items=(res.value||[]); }
+    items = items.filter(function(it){ var f=it.fields||{}; return (f.OF_SAP===sap) && (f.Op_ID===opId); });
+    if(!items.length) return false;
+    var _ok=false, _firstId=null;
+    for(var i=0;i<items.length;i++){
+      var it=items[i]; var f=it.fields||{};
+      if(_firstId===null) _firstId=it.id;
+      if((f.Status||'')==='omitida'){ _ok=true; continue; }
+      try{
+        await appFlowEscribir('FT_Operaciones','actualizar', parseInt(it.id), { Status:'omitida', OmitComment:(comment||f.OmitComment||'') });
+        _ok=true;
+      }catch(e){ console.warn('[ensureOmit] patch', it.id, e&&e.message); }
+    }
+    // Asegurar que la op en memoria tenga el _spId correcto para futuros guardados.
+    var of=DB.activeOFs.find(function(a){return a.of_sap===sap;});
+    var op=of?of.ops.find(function(o){return o.id===opId;}):null;
+    if(op && _firstId!=null) op._spId=_firstId;
+    return _ok;
+  }catch(e){ console.warn('[ensureOmit]', e&&e.message); return false; }
 }
 
 function appStartOp(sap,opId){
@@ -8297,7 +8423,7 @@ function _appGraphCapSave(){ try{ localStorage.setItem(_appGraphCapKey(), JSON.s
 // Lectura de toda la lista por Graph directo con paginación (@odata.nextLink).
 async function _appSpGraphLeerLista(lista, top){
   var sid=await appGetSiteId(); var token=await appGetToken();
-  var url='https://graph.microsoft.com/v1.0/sites/'+sid+'/lists/'+encodeURIComponent(lista)+'/items?$expand=fields&$top=200';
+  var url='https://graph.microsoft.com/v1.0/sites/'+sid+'/lists/'+encodeURIComponent(lista)+'/items?$expand=fields&$top=5000';
   var out=[], guard=0, retries=0;
   while(url && guard<500){
     guard++;
@@ -8317,15 +8443,27 @@ async function _appSpGraphLeerLista(lista, top){
 async function _appSpGraphEscribirLista(lista, operacion, itemId, datos){
   var sid=await appGetSiteId(); var token=await appGetToken();
   var base='https://graph.microsoft.com/v1.0/sites/'+sid+'/lists/'+encodeURIComponent(lista)+'/items';
-  var res;
-  if(operacion==='crear'){ res=await fetch(base,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({fields:datos})}); }
-  else { res=await fetch(base+'/'+itemId+'/fields',{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(datos)}); }
+  var _url=(operacion==='crear')?base:(base+'/'+itemId+'/fields');
+  var _method=(operacion==='crear')?'POST':'PATCH';
+  var _body=(operacion==='crear')?JSON.stringify({fields:datos}):JSON.stringify(datos);
+  var res, _rt=0;
+  while(true){
+    res=await fetch(_url,{method:_method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:_body});
+    // 429/503 = throttling → esperar (Retry-After) y reintentar la escritura.
+    if((res.status===429||res.status===503) && _rt<5){
+      _rt++; var _ra=parseInt(res.headers.get('Retry-After')||'',10); if(isNaN(_ra)) _ra=Math.min(_rt*2,10);
+      await new Promise(function(r){ setTimeout(r, _ra*1000); });
+      continue;
+    }
+    break;
+  }
   if(res.status===401||res.status===403||res.status===404){ var e=new Error('Graph write '+res.status+' '+lista); e._authFail=true; throw e; }
   if(!res.ok){ var t=await res.text(); throw new Error('Graph write '+lista+' '+res.status+': '+t.slice(0,200)); }
   var txt=await res.text(); if(!txt) return {resultado:'ok'}; try{ return JSON.parse(txt); }catch(_){ return {resultado:'ok'}; }
 }
 
-async function appGraphGet(endpoint, retry) {
+async function appGraphGet(endpoint, retry, _t429) {
+  _t429 = _t429 || 0;
   // Listas protegidas: lecturas de colección por el flujo
   if (appEsProtegida(endpoint)) {
     var _mc = endpoint.match(/\/lists\/([^\/?]+)\/items(?:\?|$)/);
@@ -8350,6 +8488,14 @@ async function appGraphGet(endpoint, retry) {
       throw new Error('session_expired');
     }
     return appGraphGet(endpoint, true);
+  }
+  // Si 503/429 (throttling SharePoint) — RESPETAR Retry-After y reintentar con back-off.
+  if ((res.status === 503 || res.status === 429) && _t429 < 5) {
+    var _ra = parseInt(res.headers.get('Retry-After')||'', 10);
+    if (isNaN(_ra)) _ra = Math.min((_t429+1)*5, 30);
+    console.warn('appGET throttling ('+res.status+'), esperando '+_ra+'s... ('+String(endpoint).slice(0,60)+')');
+    await new Promise(function(r){ setTimeout(r, _ra*1000); });
+    return appGraphGet(endpoint, retry, _t429+1);
   }
   if (!res.ok) throw new Error('Graph ' + res.status + ': ' + (await res.text().catch(function(){return '';})).slice(0,200));
   return res.json();
@@ -10053,7 +10199,7 @@ async function appLoadUserProfile() {
             role:         'readonly',
             roles:        ['readonly'],
             esAdmin:      false,
-            puestoMovilID: _mof.PuestoMovilID || null,
+            puestoMovilID: _mof.PuestoMovilID || _mof.PuestoID || _mof.Puesto || _mof.PuestoMovil || null,
             canal_ntfy:   _mof.Canal_Ntfy || null,
           };
           // Resolve role from FT_PuestosMovil
@@ -10066,6 +10212,7 @@ async function appLoadUserProfile() {
             });
             if (_pmMatch) {
               var _pNombre = _pmMatch.fields.Nombre || _pmMatch.fields.Title || APP_USER_PROFILE.puestoMovilID;
+              try { APP_USER_PROFILE.pantallasMovil = (JSON.parse(_pmMatch.fields.Pantallas||'[]')||[]).map(_appPantIdNorm).filter(function(x){return x;}); } catch(e){ APP_USER_PROFILE.pantallasMovil = []; }
               var _roles = puestoToAppRoles(_pNombre);
               if (!_roles.length) _roles = puestoToAppRoles(APP_USER_PROFILE.puestoMovilID);
               if (_roles.length) {
@@ -10075,7 +10222,7 @@ async function appLoadUserProfile() {
               } else {
                 APP_USER_PROFILE.puesto = _pNombre;
               }
-              console.log('[AppProfile] Mobile-only user:', _moNombre, '| puesto:', _pNombre, '| roles:', APP_USER_PROFILE.roles);
+              console.log('[AppProfile] Mobile-only user:', _moNombre, '| puesto:', _pNombre, '| roles:', APP_USER_PROFILE.roles, '| pantallas:', APP_USER_PROFILE.pantallasMovil);
             }
           }
           applyAppUserProfile();
@@ -10124,6 +10271,7 @@ async function appLoadUserProfile() {
     });
 
     // 5. Verify access — puesto must map to a valid role
+    var _movilPuestoFallback = null; // puesto móvil derivado del PuestoID si no está en FT_UsuariosMovil
     var pIsAdmin = pFields.EsAdministrador === true || pFields.EsAdministrador === 'true';
     if (!baseRole) {
       // Admin General gets all 3 roles — can switch between all views
@@ -10144,12 +10292,13 @@ async function appLoadUserProfile() {
           var _moFound = _moCheck && (_moCheck.value||[]).find(function(i){
             return (i.fields.Email||'').toLowerCase() === email.toLowerCase();
           });
-          if (!_moFound) {
-            throw new Error('Tu puesto (' + (uFields.PuestoID||'?') + ') no tiene acceso a FabTracker.');
-          }
-          // Found in FT_UsuariosMovil — will be resolved in step 6
+          // Sin FabTracker NO es error: la app es multi-módulo. El acceso a Garantías/Tickets
+          // viene de FT_PuestosMovil según el puesto. Entramos como readonly y dejamos que el
+          // launcher muestre los módulos asignados. Si no está en FT_UsuariosMovil, usamos su
+          // PuestoID (de Usuarios) como puesto móvil para resolver sus pantallas.
           baseRole  = 'readonly';
           baseRoles = ['readonly'];
+          if (!_moFound) { _movilPuestoFallback = uFields.PuestoID || null; }
         } else {
           baseRole  = 'supervisor';
           baseRoles = ['supervisor'];
@@ -10166,7 +10315,7 @@ async function appLoadUserProfile() {
       role:       baseRole,
       roles:      baseRoles,   // array — soporta puestos con acceso dual
       esAdmin:    pIsAdmin,
-      puestoMovilID: null,
+      puestoMovilID: _movilPuestoFallback || null,
       canal_ntfy:    null,
       tema:       uFields.TemaPreferido || '',
       _spItemId:  userItem.id,
@@ -10187,7 +10336,7 @@ async function appLoadUserProfile() {
         var mFields = movilRes.value[0].fields;
         if (mFields.Activo_App === false) throw new Error('Usuario sin acceso a la app móvil.');
         APP_USER_PROFILE.canal_ntfy    = mFields.Canal_Ntfy    || null;
-        APP_USER_PROFILE.puestoMovilID = mFields.PuestoMovilID || null;
+        APP_USER_PROFILE.puestoMovilID = mFields.PuestoMovilID || mFields.PuestoID || mFields.Puesto || mFields.PuestoMovil || null;
 
         // Determine role(s) from FT_PuestosMovil using the puesto name
         if (APP_USER_PROFILE.puestoMovilID) {
@@ -10206,6 +10355,7 @@ async function appLoadUserProfile() {
 
           if (puestoMovilObj) {
             var pNombre = puestoMovilObj.Nombre || puestoMovilObj.Title || APP_USER_PROFILE.puestoMovilID;
+            try { APP_USER_PROFILE.pantallasMovil = (JSON.parse(puestoMovilObj.Pantallas||'[]')||[]).map(_appPantIdNorm).filter(function(x){return x;}); } catch(e){ APP_USER_PROFILE.pantallasMovil = []; }
             var rolesFromMovil = puestoToAppRoles(pNombre);
             // Also try PuestoID as fallback keyword
             if (!rolesFromMovil.length) rolesFromMovil = puestoToAppRoles(APP_USER_PROFILE.puestoMovilID);

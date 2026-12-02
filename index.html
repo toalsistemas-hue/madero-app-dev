@@ -2970,7 +2970,8 @@ async function getToken(forceRefresh) {
   }
 }
 
-async function graphGet(endpoint, retry) {
+async function graphGet(endpoint, retry, _t429) {
+  _t429 = _t429 || 0;
   // Listas protegidas: las lecturas de colección se resuelven por el flujo (cuenta de servicio),
   // porque el usuario miembro ya no tiene permiso directo. Solo colecciones (/items o /items?...).
   if (typeof esListaProtegida === 'function' && esListaProtegida(endpoint)) {
@@ -3012,18 +3013,21 @@ async function graphGet(endpoint, retry) {
     throw new Error(`Graph ${res.status}: ${endpoint}`);
   }
 
-  // Si 503/429 (throttling SharePoint) — esperar 2s y reintentar una vez
-  if ((res.status === 503 || res.status === 429) && !retry) {
-    console.warn('GET throttling ('+res.status+'), reintentando en 2s...');
-    await new Promise(function(r){ setTimeout(r, 2000); });
-    return graphGet(endpoint, true);
+  // Si 503/429 (throttling SharePoint) — RESPETAR Retry-After y reintentar con back-off.
+  if ((res.status === 503 || res.status === 429) && _t429 < 5) {
+    var _ra = parseInt(res.headers.get('Retry-After')||'', 10);
+    if (isNaN(_ra)) _ra = Math.min((_t429+1)*5, 30);
+    console.warn('GET throttling ('+res.status+'), esperando '+_ra+'s... ('+endpoint.slice(0,60)+')');
+    await new Promise(function(r){ setTimeout(r, _ra*1000); });
+    return graphGet(endpoint, retry, _t429+1);
   }
 
   if (!res.ok) throw new Error(`Graph ${res.status}: ${endpoint}`);
   return res.json();
 }
 
-async function graphPatch(endpoint, body, retry) {
+async function graphPatch(endpoint, body, retry, _t429) {
+  _t429 = _t429 || 0;
   // Listas protegidas: las actualizaciones se hacen por el flujo (cuenta de servicio).
   if (typeof esListaProtegida === 'function' && esListaProtegida(endpoint)) {
     var _mp = endpoint.match(/\/lists\/([^\/?]+)\/items\/(\d+)/);
@@ -3045,11 +3049,13 @@ async function graphPatch(endpoint, body, retry) {
     return graphPatch(endpoint, body, true);
   }
 
-  // Si 503/429 (throttling SharePoint) — esperar 2s y reintentar una vez
-  if ((res.status === 503 || res.status === 429) && !retry) {
-    console.warn('PATCH throttling ('+res.status+'), reintentando en 2s...');
-    await new Promise(function(r){ setTimeout(r, 2000); });
-    return graphPatch(endpoint, body, true);
+  // Si 503/429 (throttling SharePoint) — RESPETAR Retry-After y reintentar con back-off.
+  if ((res.status === 503 || res.status === 429) && _t429 < 5) {
+    var _ra = parseInt(res.headers.get('Retry-After')||'', 10);
+    if (isNaN(_ra)) _ra = Math.min((_t429+1)*5, 30);
+    console.warn('PATCH throttling ('+res.status+'), esperando '+_ra+'s...');
+    await new Promise(function(r){ setTimeout(r, _ra*1000); });
+    return graphPatch(endpoint, body, retry, _t429+1);
   }
 
   // Si 409 Conflict (etag/lock conflict — item recently written) — esperar 1s y reintentar
@@ -6746,7 +6752,8 @@ async function ftSaveEstacion() {
 }
 
 // -- graphPost helper (not in platform) ----------------
-async function graphPost(endpoint, body, retry) {
+async function graphPost(endpoint, body, retry, _t429) {
+  _t429 = _t429 || 0;
   // Listas protegidas: las creaciones se hacen por el flujo (cuenta de servicio).
   if (typeof esListaProtegida === 'function' && esListaProtegida(endpoint)) {
     var _mc = endpoint.match(/\/lists\/([^\/?]+)\/items(?:\?|$)/);
@@ -6760,6 +6767,14 @@ async function graphPost(endpoint, body, retry) {
     body: JSON.stringify(body),
   });
   if (res.status === 401 && !retry) { state.token = null; await getToken(true); return graphPost(endpoint, body, true); }
+  // 503/429 (throttling SharePoint) — RESPETAR Retry-After y reintentar con back-off.
+  if ((res.status === 503 || res.status === 429) && _t429 < 5) {
+    var _ra = parseInt(res.headers.get('Retry-After')||'', 10);
+    if (isNaN(_ra)) _ra = Math.min((_t429+1)*5, 30);
+    console.warn('POST throttling ('+res.status+'), esperando '+_ra+'s...');
+    await new Promise(function(r){ setTimeout(r, _ra*1000); });
+    return graphPost(endpoint, body, retry, _t429+1);
+  }
   if (!res.ok) { const err = await res.text(); throw new Error('Graph POST ' + res.status + ': ' + err.slice(0,200)); }
   return res.json();
 }
@@ -6819,7 +6834,7 @@ function _graphCapSave(){ try{ localStorage.setItem(_graphCapKey(), JSON.stringi
 async function _spGraphLeerLista(lista, top){
   const sid = await getSiteId();
   const token = await getToken();
-  var url='https://graph.microsoft.com/v1.0/sites/'+sid+'/lists/'+encodeURIComponent(lista)+'/items?$expand=fields&$top=200';
+  var url='https://graph.microsoft.com/v1.0/sites/'+sid+'/lists/'+encodeURIComponent(lista)+'/items?$expand=fields&$top=5000';
   var out=[], guard=0, retries=0;
   while(url && guard<500){
     guard++;
@@ -6888,11 +6903,19 @@ async function _spGraphEscribirLista(lista, operacion, itemId, datos){
   const sid = await getSiteId();
   const token = await getToken();
   var base='https://graph.microsoft.com/v1.0/sites/'+sid+'/lists/'+encodeURIComponent(lista)+'/items';
-  var res;
-  if(operacion==='crear'){
-    res=await fetch(base,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({fields:datos})});
-  } else {
-    res=await fetch(base+'/'+itemId+'/fields',{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(datos)});
+  var _url = (operacion==='crear') ? base : (base+'/'+itemId+'/fields');
+  var _method = (operacion==='crear') ? 'POST' : 'PATCH';
+  var _body = (operacion==='crear') ? JSON.stringify({fields:datos}) : JSON.stringify(datos);
+  var res, _rt=0;
+  while(true){
+    res=await fetch(_url,{method:_method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:_body});
+    // 429/503 = throttling de SharePoint → esperar (Retry-After) y reintentar la escritura.
+    if((res.status===429||res.status===503) && _rt<5){
+      _rt++; var _ra=parseInt(res.headers.get('Retry-After')||'',10); if(isNaN(_ra)) _ra=Math.min(_rt*2,10);
+      await new Promise(function(r){ setTimeout(r, _ra*1000); });
+      continue;
+    }
+    break;
   }
   if(res.status===401||res.status===403||res.status===404){ var e=new Error('Graph write '+res.status+' '+lista); e._authFail=true; throw e; }
   if(!res.ok){ var t=await res.text(); throw new Error('Graph write '+lista+' '+res.status+': '+t.slice(0,200)); }
@@ -7002,6 +7025,12 @@ async function spGet(lista, queryParams) {
 }
 
 async function spEscribir(lista, datos, itemId) {
+  // Convenio heredado del flujo: {_delete:true} significaba "borrar esta fila".
+  // Con Graph directo eso es un DELETE del item (antes se mandaba como campo y daba 400).
+  if (datos && datos._delete === true && itemId) {
+    const sidD = await getSiteId();
+    return graphDelete('sites/'+sidD+'/lists/'+lista+'/items/'+parseInt(itemId, 10));
+  }
   if (LISTAS_PROTEGIDAS.indexOf(lista) !== -1) {
     var op = itemId ? 'actualizar' : 'crear';
     var idNum = itemId ? parseInt(itemId, 10) : 0;
@@ -7869,7 +7898,7 @@ async function ftLoadDataFromSP() {
           // ── Pre-cleanup: delete any existing FT_Cola_Estacion records for these OFs ──
           // Prevents stale/duplicate records from previous failed or partial runs
           try {
-            var _existingColaRaw = await flowGet('FT_Cola_Estacion', '', 15000);
+            var _existingColaRaw = {value:[]}; // Cola deprecada: ya no se limpia FT_Cola_Estacion al cargar.
             var _existingColaItems = (_existingColaRaw.value || []).filter(function(item) {
               return _ofsToCreate.indexOf(String((item.fields||item).OF_SAP||'')) >= 0;
             });
@@ -8064,7 +8093,7 @@ async function ftLoadDataFromSP() {
         //  • Graph directo (el usuario tiene permiso) → NO consume Power Automate → refresco corto (~12s).
         //  • Flujo (sin permiso Graph) → cada ejecución cuesta una acción de Power Automate → mantener ~55s.
         var _opsPorGraph = !!(window._graphCap && window._graphCap['FT_Operaciones'] === true);
-        var _opsThrottle = _opsPorGraph ? 25000 : 75000;
+        var _opsThrottle = _opsPorGraph ? 45000 : 120000;
         if (window._coordLastOpsRead && (Date.now() - window._coordLastOpsRead) < _opsThrottle) return;
         window._coordLastOpsRead = Date.now();
         // Firma de contenido de las operaciones. Antes se usaba lastModifiedDateTime (solo disponible
@@ -12060,9 +12089,56 @@ async function ftFinalizarOF(of_sap){
       closeCModal('modal-info');
       of.status='Finalizada'; of.programadoHoy=false;
       var aof=(DB.activeOFs||[]).find(function(a){return a.of_sap===of_sap;}); if(aof) aof.programadoHoy=false;
-      renderProg(); if(typeof renderSeg==='function') renderSeg();
+      // Las operaciones pendientes pasan a OMITIDA: así la OF cuenta 100% y dejan de verse como
+      // pendientes en Tiempo Real / Historial / Reportes / Tablero.
+      var _opsOmit=[];
+      if(aof && aof.ops){ aof.ops.forEach(function(op){ if(op.status==='pending'||op.status==='retrabajo'){ op.status='omitida'; _opsOmit.push(op); } }); }
+      renderProg(); if(typeof renderSeg==='function') renderSeg(); if(typeof renderApp==='function') renderApp();
       try{ if(of._spId!=null) await spEscribir('FT_OrdenesFabricacion',{Status:'Finalizada', Programado_Hoy:false}, of._spId); }
       catch(e){ console.warn('[ftFinalizarOF] SP:', e.message); }
+      for(var _i=0;_i<_opsOmit.length;_i++){ var _op=_opsOmit[_i]; if(_op._spId){ try{ await spEscribir('FT_Operaciones',{Status:'omitida'}, parseInt(_op._spId)); }catch(e){} } }
+    }
+  );
+}
+// Omitir TODAS las operaciones pendientes de una OF programada (para poder finalizarla).
+async function ftOmitirTodasOF(of_sap){
+  if(typeof _fabNivel==='function' && _fabNivel()==='lectura') return;
+  var of=(DB.ofs||[]).find(function(o){return o.of_sap===of_sap;}); if(!of) return;
+  var aof=(DB.activeOFs||[]).find(function(a){return a.of_sap===of_sap;});
+  if(!aof || !aof.ops){ alert('La OF no tiene operaciones cargadas.'); return; }
+  if(aof.ops.some(function(op){return op.status==='running'||op.status==='paused'||op.status==='validating';})){ alert('No se puede omitir: hay una operación activa en esta OF.'); return; }
+  var _pend=aof.ops.filter(function(op){return op.status==='pending'||op.status==='retrabajo';});
+  if(!_pend.length){ alert('No hay operaciones pendientes por omitir.'); return; }
+  showInfoModal('Omitir todas — OF '+of_sap,
+    '¿Omitir las '+_pend.length+' operación(es) pendiente(s) de la OF '+of_sap+'?\nQuedarán como OMITIDA y podrás finalizar la orden.',
+    '⊘ Omitir todas',
+    async function(){
+      closeCModal('modal-info');
+      // Spinner bloqueante hasta que TODAS queden guardadas como omitidas en SharePoint.
+      // (La operación se marca omitida en memoria SOLO si se guardó en SP, para evitar el falso 100%.)
+      if(typeof showLoadingModal==='function') showLoadingModal('Omitiendo operaciones','Guardando '+_pend.length+' operación(es) como omitidas…\nNo cierres ni navegues hasta que termine.');
+      // Mapear Op_ID → id de SharePoint (por si alguna op aún no tiene _spId en memoria).
+      var _byOpId={};
+      try{
+        var _spRes=await ftLeerPorOFs('FT_Operaciones',[of_sap],15000);
+        (_spRes.value||[]).forEach(function(it){ var f=it.fields||{}; var k=f.Op_ID||f.Title||''; if(k) _byOpId[k]=it.id; });
+      }catch(e){ console.warn('[OmitirTodas] lectura SP:', e&&e.message); }
+      var _ok=0, _fail=[];
+      try{
+        for(var i=0;i<_pend.length;i++){
+          var op=_pend[i];
+          var _id = op._spId || _byOpId[op.id];
+          if(_id){
+            try{ await spEscribir('FT_Operaciones',{Status:'omitida'}, parseInt(_id)); op._spId=_id; op.status='omitida'; _ok++; }
+            catch(e){ _fail.push(op.id); console.warn('[OmitirTodas] op', op.id, e&&e.message); }
+          } else { _fail.push(op.id); }
+          if(typeof showLoadingModal==='function') showLoadingModal('Omitiendo operaciones','Guardando '+(i+1)+'/'+_pend.length+'…\nNo cierres ni navegues hasta que termine.');
+        }
+      } finally {
+        if(typeof hideLoadingModal==='function') hideLoadingModal();
+        renderProg(); if(typeof renderSeg==='function') renderSeg(); if(typeof renderApp==='function') renderApp();
+      }
+      if(_fail.length){ alert('⚠️ '+_fail.length+' de '+_pend.length+' operación(es) NO se pudieron omitir en SharePoint (se guardaron '+_ok+').\nVuelve a intentar "Omitir todas" antes de finalizar la orden.'); }
     }
   );
 }
@@ -12072,9 +12148,14 @@ async function ftReabrirOF(of_sap){
   var of=(DB.ofs||[]).find(function(o){return o.of_sap===of_sap;});
   if(!of) return;
   of.status='Sin programar';
-  renderProg(); if(typeof renderSeg==='function') renderSeg();
+  // Al reabrir, las operaciones OMITIDAS vuelven a PENDING; las que ya tenían otro estatus se quedan.
+  var aof=(DB.activeOFs||[]).find(function(a){return a.of_sap===of_sap;});
+  var _opsReab=[];
+  if(aof && aof.ops){ aof.ops.forEach(function(op){ if(op.status==='omitida'){ op.status='pending'; _opsReab.push(op); } }); }
+  renderProg(); if(typeof renderSeg==='function') renderSeg(); if(typeof renderApp==='function') renderApp();
   try{ if(of._spId!=null) await spEscribir('FT_OrdenesFabricacion',{Status:'Sin programar'}, of._spId); }
   catch(e){ console.warn('[ftReabrirOF] SP:', e.message); }
+  for(var _i=0;_i<_opsReab.length;_i++){ var _op=_opsReab[_i]; if(_op._spId){ try{ await spEscribir('FT_Operaciones',{Status:'pending'}, parseInt(_op._spId)); }catch(e){} } }
 }
 
 // renderProg con debounce + spinner: colapsa llamadas rápidas (al enfocar/navegar)
@@ -12204,8 +12285,13 @@ function _renderProgBody(){
         if(_fabNivel()!=='lectura') h+="<button onclick=\"ftReabrirOF('"+esc(of.of_sap)+"')\" style='background:rgba(212,160,23,.12);border:1px solid rgba(212,160,23,.3);border-radius:5px;padding:2px 7px;font-size:.68rem;cursor:pointer;color:var(--yellow);white-space:nowrap;'>↩ Reabrir</button>";
       } else {
         if(_fabNivel()!=='lectura') h+="<button onclick=\"openOFOpsModal('"+esc(of.of_sap)+"')\" style='background:rgba(88,166,255,.12);border:1px solid rgba(88,166,255,.2);border-radius:5px;padding:2px 7px;font-size:.68rem;cursor:pointer;color:var(--accent-l);white-space:nowrap;'>👷 Ops</button>";
-        // Finalizar: solo para OFs SIN PROGRAMAR (no se van a producir) — cuentan para poder cerrar el pedido
-        if(!of.programadoHoy && _fabNivel()!=='lectura') h+="<button onclick=\"ftFinalizarOF('"+esc(of.of_sap)+"')\" title='Marcar como finalizada sin producir (cuenta para cerrar el pedido)' style='background:rgba(46,160,67,.12);border:1px solid rgba(46,160,67,.3);border-radius:5px;padding:2px 7px;font-size:.68rem;cursor:pointer;color:var(--green);white-space:nowrap;'>✓ Finalizar</button>";
+        var _aofF=_fabAofBySap(of.of_sap);
+        var _hasPend=!!(_aofF&&_aofF.ops&&_aofF.ops.some(function(op){return op.status==='pending'||op.status==='retrabajo';}));
+        var _hasAct=!!(_aofF&&_aofF.ops&&_aofF.ops.some(function(op){return op.status==='running'||op.status==='paused'||op.status==='validating';}));
+        // Omitir todas: para OFs PROGRAMADAS con pendientes y sin operación activa (para poder finalizar).
+        if(of.programadoHoy && _hasPend && !_hasAct && _fabNivel()!=='lectura') h+="<button onclick=\"ftOmitirTodasOF('"+esc(of.of_sap)+"')\" title='Omitir todas las operaciones pendientes para poder finalizar la orden' style='background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.35);border-radius:5px;padding:2px 7px;font-size:.68rem;cursor:pointer;color:var(--dim);white-space:nowrap;'>⊘ Omitir todas</button>";
+        // Finalizar: OFs sin programar, o programadas ya sin pendientes; nunca con una operación activa.
+        if(((!of.programadoHoy)||!_hasPend) && !_hasAct && _fabNivel()!=='lectura') h+="<button onclick=\"ftFinalizarOF('"+esc(of.of_sap)+"')\" title='Marcar como finalizada sin producir (cuenta para cerrar el pedido)' style='background:rgba(46,160,67,.12);border:1px solid rgba(46,160,67,.3);border-radius:5px;padding:2px 7px;font-size:.68rem;cursor:pointer;color:var(--green);white-space:nowrap;'>✓ Finalizar</button>";
         if(_fabNivel()!=='lectura') h+="<button onclick=\"cancelarOrden('"+esc(of.of_sap)+"','"+esc(g.pedido)+"')\" style='background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);border-radius:5px;padding:2px 7px;font-size:.68rem;color:var(--red);cursor:pointer;white-space:nowrap;'>✗ Cancelar</button>";
       }
       if(!ofEnCierre && !_finalizada && _fabNivel()!=='lectura') h+="<button class='btn-sm-ghost' onclick=\"handleConfigClick('"+esc(of.of_sap)+"')\" style='padding:2px 6px;font-size:.68rem;'>⚙</button>";
@@ -15060,6 +15146,14 @@ function reabrirOrdenIndividual(ofSap){
   var of = DB.ofs.find(function(o){return o.of_sap===ofSap;});
   if(!of) return;
   _ofCerradaSetSP(of, false);
+  // Al reabrir, las operaciones OMITIDAS vuelven a PENDING; las demás se quedan como estaban.
+  var aof=(DB.activeOFs||[]).find(function(a){return a.of_sap===ofSap;});
+  if(aof && aof.ops){
+    var _r=[];
+    aof.ops.forEach(function(op){ if(op.status==='omitida'){ op.status='pending'; _r.push(op); } });
+    (window.renderSeg||renderSeg)(); if(typeof renderApp==='function') renderApp();
+    (async function(){ for(var i=0;i<_r.length;i++){ var op=_r[i]; if(op._spId){ try{ await spEscribir('FT_Operaciones',{Status:'pending'}, parseInt(op._spId)); }catch(e){} } } })();
+  }
 }
 window.cerrarOrdenIndividual = cerrarOrdenIndividual;
 window.reabrirOrdenIndividual = reabrirOrdenIndividual;
@@ -17866,8 +17960,11 @@ async function _tableroCfgLoad(){
     var items=res&&res.value?res.value:[];
     var parts=items.filter(function(i){ var t=((i.fields||i).Title)||''; return _tbcfgIsKey(t); });
     if(!parts.length) return Object.assign({}, _TABLERO_CFG_DEFAULT);
-    parts.sort(function(a,b){ return _tbcfgIdx(((a.fields||a).Title)||'') - _tbcfgIdx(((b.fields||b).Title)||''); });
-    var val=parts.map(function(p){ return ((p.fields||p).Valor)||''; }).join('');
+    // Deduplicar por índice: si hay varias filas del mismo chunk (p. ej. varias 'tablero_config'),
+    // usar SOLO la más reciente (mayor id). Antes se concatenaban todas → JSON inválido.
+    var byIdx={};
+    parts.forEach(function(p){ var f=p.fields||p; var idx=_tbcfgIdx(f.Title||''); var id=parseInt(p.id||f.ID||0)||0; if(!byIdx[idx] || id>byIdx[idx]._id){ byIdx[idx]={val:(f.Valor||''), _id:id}; } });
+    var val=Object.keys(byIdx).map(Number).sort(function(a,b){return a-b;}).map(function(i){ return byIdx[i].val; }).join('');
     try{ return Object.assign({}, _TABLERO_CFG_DEFAULT, JSON.parse(val||'{}')); }catch(e){ console.warn('[Tablero] JSON config inválido'); }
   }catch(e){ console.warn('[Tablero] load cfg', e&&e.message); }
   return Object.assign({}, _TABLERO_CFG_DEFAULT);
@@ -17877,8 +17974,11 @@ async function _tableroCfgSave(cfg){
   var val=JSON.stringify(cfg);
   var chunks=[]; for(var i=0;i<val.length;i+=_TBCFG_CHUNK) chunks.push(val.substr(i,_TBCFG_CHUNK));
   if(!chunks.length) chunks=[''];
-  var res=await graphGet('sites/'+sid+'/lists/Configuracion/items?$expand=fields&$top=500').catch(function(){return null;});
-  var byTitle={}; (res&&res.value?res.value:[]).forEach(function(it){ var t=(it.fields&&it.fields.Title)||''; if(_tbcfgIsKey(t)) byTitle[t]=it; });
+  // Leer existentes SIN swallow: si la lectura falla (throttling), que lance para NO crear
+  // duplicados a ciegas (ese era el bug que llenó la lista de filas 'tablero_config').
+  var res=await graphGet('sites/'+sid+'/lists/Configuracion/items?$expand=fields&$top=500');
+  var byTitle={}, dups=[];
+  (res&&res.value?res.value:[]).forEach(function(it){ var t=(it.fields&&it.fields.Title)||''; if(_tbcfgIsKey(t)){ if(byTitle[t]){ dups.push(it.id); } else byTitle[t]=it; } });
   for(var c=0;c<chunks.length;c++){
     var title=c===0?_TBCFG_KEY:(_TBCFG_KEY+'#'+c);
     if(byTitle[title]){ await graphPatch('sites/'+sid+'/lists/Configuracion/items/'+byTitle[title].id+'/fields',{Valor:chunks[c]}); }
@@ -17886,6 +17986,8 @@ async function _tableroCfgSave(cfg){
   }
   // Limpiar registros sobrantes de una configuración anterior más larga.
   for(var t2 in byTitle){ if(_tbcfgIdx(t2)>=chunks.length){ try{ await graphPatch('sites/'+sid+'/lists/Configuracion/items/'+byTitle[t2].id+'/fields',{Valor:''}); }catch(e){} } }
+  // Borrar las filas DUPLICADAS (mismo Title) creadas por guardados previos fallidos.
+  for(var d=0; d<dups.length; d++){ try{ await graphDelete('sites/'+sid+'/lists/Configuracion/items/'+dups[d]); }catch(e){} }
 }
 
 // ── Pantalla de gestión ──
@@ -17990,6 +18092,7 @@ function _tableroEnsureOverlay(){
     +'    <div id="tablero-k-page" style="font-size:1.05rem;font-weight:700;color:#c9d1d9;text-transform:capitalize;"></div>'
     +'    <div id="tablero-k-clock" style="font-size:1.3rem;font-weight:700;color:#58a6ff;font-family:\'DM Mono\',monospace;"></div>'
     +'    <div id="tablero-k-updated" style="font-size:.8rem;color:#8b949e;"></div>'
+    +'    <button onclick="tableroRefreshManual(this)" title="Actualizar datos" style="background:transparent;border:none;color:#8b949e;font-size:1rem;cursor:pointer;opacity:.06;transition:opacity .2s;padding:2px 7px;line-height:1;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.06">↻</button>'
     +'    <button onclick="tableroKioskSalir()" title="Salir del tablero" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;color:#e6edf3;font-size:1.05rem;font-weight:700;padding:4px 13px;cursor:pointer;line-height:1;">✕</button>'
     +'  </div>'
     +'</div>'
@@ -18105,6 +18208,13 @@ async function tableroRefresh(){
   }catch(e){ console.warn('[Tablero] refresh', e&&e.message); }
   try{ tableroRender(); }catch(e){ console.warn('[Tablero] render', e&&e.message); }
 }
+// Botón discreto de actualizar manual en el tablero (para quien lo abre en PC; los operadores solo miran).
+async function tableroRefreshManual(btn){
+  if(btn){ btn.disabled=true; btn.style.opacity='1'; btn.textContent='⟳'; }
+  try{ await tableroRefresh(); }catch(e){}
+  if(btn){ btn.disabled=false; btn.textContent='↻'; btn.style.opacity='0.06'; }
+}
+window.tableroRefreshManual=tableroRefreshManual;
 function tableroRender(){
   var grid=document.getElementById('tablero-k-grid'); if(!grid) return;
   _tableroInnerPage=0;   // cada render reinicia el avance interno al inicio

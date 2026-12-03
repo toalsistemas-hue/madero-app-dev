@@ -19516,11 +19516,15 @@ window.addEventListener('beforeunload', function(e){
       pg.insertBefore(card, ref);
     }catch(e){ console.warn('[Archivo] panel:',e.message); }
   }
-  if(document.readyState!=='loading') setTimeout(_inyectarPanel,1500);
-  else document.addEventListener('DOMContentLoaded', function(){ setTimeout(_inyectarPanel,1500); });
-  document.addEventListener('click', function(ev){
-    try{ var oc=ev.target&&(''+ev.target.getAttribute('onclick')); if(oc && oc.indexOf("showCoordPage('historial')")>=0) setTimeout(_inyectarPanel,300); }catch(e){}
-  }, true);
+  // Reintento periódico: el login es asíncrono, así que esperamos a que el usuario
+  // esté cargado y la página de Historial exista. _inyectarPanel es idempotente
+  // (no hace nada si ya está puesto o si no es admin). Se detiene al inyectar.
+  var _archTries=0;
+  var _archIv=setInterval(function(){
+    _archTries++;
+    try{ _inyectarPanel(); }catch(e){}
+    if(document.getElementById('ft-archivo-admin') || _archTries>150) clearInterval(_archIv);
+  }, 2000);
 })();
 </script>
 

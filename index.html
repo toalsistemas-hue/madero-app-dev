@@ -8019,6 +8019,12 @@ async function ftLoadDataFromSP() {
     });
     // Re-render
     (window.renderProg||renderProg)(); (window.renderTpls||renderTpls)(); (window.renderSeg||renderSeg)(); (window.renderApp||renderApp)();
+    // Cargar en segundo plano el conjunto archivado-activo (OF_Cerrada=True) y re-renderizar
+    // Programación/Historial cuando llegue (no bloquea; TTL interno evita releer seguido).
+    try{ if(typeof _ftCargarArchActivas==='function'){ _ftCargarArchActivas().then(function(){
+      try{ (window.renderProg||renderProg)(); }catch(e){}
+      try{ if(C && C.currentPage==='historial' && typeof renderHist==='function') renderHist(); }catch(e){}
+    }); } }catch(e){}
     // Aplicar control de acceso después de la carga inicial completa
     setTimeout(applyFabAccessControl, 300);
     DB.calTiemposGuardados = DB.calTiemposGuardados || {};
@@ -9140,8 +9146,11 @@ function ftProgExportExcel(){
 // abajo lo usan si está presente, y si no, hacen el .find/.filter normal (fuera del render).
 var _FAB_IDX = null;
 function _fabAofBySap(of_sap){
-  if(_FAB_IDX && _FAB_IDX.aofBySap) return _FAB_IDX.aofBySap[of_sap] || null;
-  return (DB.activeOFs||[]).find(function(a){return a.of_sap===of_sap;}) || null;
+  if(_FAB_IDX && _FAB_IDX.aofBySap && _FAB_IDX.aofBySap[of_sap]) return _FAB_IDX.aofBySap[of_sap];
+  var a=(DB.activeOFs||[]).find(function(a){return a.of_sap===of_sap;});
+  if(a) return a;
+  // Conjunto archivado-activo (OF_Cerrada=True, aún no Cerrado) para Programación/Reportes/Historial.
+  return (DB.archActiveOFs||[]).find(function(x){return x.of_sap===of_sap;}) || null;
 }
 function _fabOfsByPedido(pedido){
   if(_FAB_IDX && _FAB_IDX.ofsByPedido) return _FAB_IDX.ofsByPedido[pedido] || [];
@@ -12177,9 +12186,14 @@ function _renderProgBody(){
   // Índices O(1) construidos UNA vez por render → evita las búsquedas O(n²) que congelaban la UI.
   _FAB_IDX = { aofBySap:{}, ofsByPedido:{} };
   (DB.activeOFs||[]).forEach(function(a){ if(a && a.of_sap!=null) _FAB_IDX.aofBySap[a.of_sap]=a; });
+  // Archivadas-activas (OF_Cerrada=True): se indexan en aofBySap para que el listado de
+  // Programación muestre sus operaciones. ofsByPedido se deja SOLO con producción (no afectar
+  // los conteos de pedido en Tiempo Real); el listado de Programación agrupa _ofsProg aparte.
+  (DB.archActiveOFs||[]).forEach(function(a){ if(a && a.of_sap!=null && !_FAB_IDX.aofBySap[a.of_sap]) _FAB_IDX.aofBySap[a.of_sap]=a; });
   (DB.ofs||[]).forEach(function(o){ if(!o) return; var k=o.pedido||'SIN_PEDIDO'; (_FAB_IDX.ofsByPedido[k]=_FAB_IDX.ofsByPedido[k]||[]).push(o); });
+  var _ofsProg = (DB.ofs||[]).concat(DB.archOFs||[]);
   try {
-  var groups = groupByPedido(DB.ofs.filter(function(of){
+  var groups = groupByPedido(_ofsProg.filter(function(of){
     if(fStatus==='cancelados') return of.status==='Pedido Cancelado';
     if(of.status==='Pedido Cancelado') return false;
     if(of.pedidoCerrado || of.status==='Cerrado') return false; // excluir cerradas
@@ -12228,8 +12242,9 @@ function _renderProgBody(){
       var pct = total>0?Math.round(done/total*100):0;
       var ofCancelada = of.status==='Pedido Cancelado'||of.status==='Cancelada';
       var ofEnCierre = of.pedidoCierre===true||of.status==='En proceso de cierre';
-      h+="<div class='prog-of-row' style='"+(ofCancelada?"opacity:.55;":ofEnCierre?"opacity:.8;background:rgba(212,160,23,.03);":"")+"'>";
-      if(C.editingMode && !ofCancelada && !ofEnCierre) {
+      var _esArch = of._arch===true;   // archivada-activa (OF_Cerrada=True): solo lectura
+      h+="<div class='prog-of-row' style='"+(ofCancelada?"opacity:.55;":ofEnCierre?"opacity:.8;background:rgba(212,160,23,.03);":_esArch?"opacity:.75;background:rgba(46,160,67,.04);":"")+"'>";
+      if(C.editingMode && !ofCancelada && !ofEnCierre && !_esArch) {
         var _pendingChecked2 = PENDING_PROG[of.of_sap] ? PENDING_PROG[of.of_sap].programadoHoy : of.programadoHoy;
         var _esPendienteNueva2 = !of.programadoHoy && PENDING_PROG[of.of_sap] && PENDING_PROG[of.of_sap].programadoHoy;
         var _ordenActual2 = _esPendienteNueva2 ? (PENDING_COLA_ORDER[of.of_sap] || '') : '';
@@ -12272,12 +12287,13 @@ function _renderProgBody(){
       h+="</div>";
       // columna derecha — status + botones
       var _finalizada = of.status==='Finalizada';
-      var _stLabel=ofCancelada?"Cancelada":ofEnCierre?"En cierre":_finalizada?"Finalizada":of.programadoHoy?"Programada":"Sin programar";
-      var _stClass=ofCancelada?"c-cancel":ofEnCierre?"chip prio-media":_finalizada?"c-done":of.programadoHoy?"c-ep":"c-plan";
+      var _stLabel=_esArch?"Cerrada (arch.)":ofCancelada?"Cancelada":ofEnCierre?"En cierre":_finalizada?"Finalizada":of.programadoHoy?"Programada":"Sin programar";
+      var _stClass=_esArch?"c-done":ofCancelada?"c-cancel":ofEnCierre?"chip prio-media":_finalizada?"c-done":of.programadoHoy?"c-ep":"c-plan";
       h+="<div style='display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;'>";
-      h+="<span class='chip "+_stClass+"' style='font-size:.64rem;'>"+(_finalizada?"✓ ":"")+_stLabel+"</span>";
+      h+="<span class='chip "+_stClass+"' style='font-size:.64rem;'>"+(_esArch?"🔒 ":_finalizada?"✓ ":"")+_stLabel+"</span>";
       h+="<div style='display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;'>";
-      if(ofCancelada){
+      if(_esArch){ /* archivada: solo lectura, sin botones de acción */ }
+      else if(ofCancelada){
         h+="<button onclick=\"restaurarOrden('"+esc(of.of_sap)+"')\" style='background:rgba(46,160,67,.12);border:1px solid rgba(46,160,67,.25);border-radius:5px;padding:2px 7px;font-size:.68rem;cursor:pointer;color:var(--green);white-space:nowrap;'>↩ Restaurar</button>";
       } else if(ofEnCierre){
         h+="<span style='font-size:.68rem;color:var(--yellow);padding:2px 6px;'>🔒 En cierre</span>";
@@ -12333,8 +12349,8 @@ function _renderProgBody(){
   if(!_canSec){var _s=document.createElement('div');_s.id='prog-cancelados-section';document.getElementById('prog-list').parentNode.appendChild(_s);_canSec=_s;}
   _canSec.innerHTML=_hc?"<div style='margin-top:20px;'><div style='font-size:.75rem;font-weight:700;color:var(--dim);margin-bottom:8px;letter-spacing:.05em;'>🚫 PEDIDOS CANCELADOS</div>"+_hc+"</div>":'';
 
-  // KPIs
-  var _ofsA=DB.ofs.filter(function(o){return o.status!=='Pedido Cancelado'&&o.status!=='Cerrado'&&!o.pedidoCerrado;});
+  // KPIs — OFS TOTAL incluye las archivadas-activas (OF_Cerrada=True aún no Cerradas).
+  var _ofsA=DB.ofs.concat(DB.archOFs||[]).filter(function(o){return o.status!=='Pedido Cancelado'&&o.status!=='Cerrado'&&!o.pedidoCerrado;});
   document.getElementById("fabp-kpi-total").textContent = _ofsA.length;
   document.getElementById("fabp-kpi-alta").textContent = _ofsA.filter(function(o){return o.prioridad==="alta";}).length;
   document.getElementById("fabp-kpi-media").textContent = _ofsA.filter(function(o){return o.prioridad==="media";}).length;
@@ -15631,9 +15647,10 @@ function renderHist(){
   }
 
   // -- 1: Acumular stats — principal + ayudante, con todos los filtros --
+  // Incluye el conjunto archivado-activo (OF_Cerrada=True) SOLO para este KPI de técnicos.
   var techStats={}, techOps={};
-  DB.activeOFs.forEach(function(aof){
-    var ofRec=DB.ofs.find(function(o){return o.of_sap===aof.of_sap;})||{};
+  DB.activeOFs.concat(DB.archActiveOFs||[]).forEach(function(aof){
+    var ofRec=DB.ofs.find(function(o){return o.of_sap===aof.of_sap;})||(DB.archOFs||[]).find(function(o){return o.of_sap===aof.of_sap;})||{};
     // Excluir OFs de pedidos cerrados del KPI de técnicos
     if(ofRec.pedidoCerrado || ofRec.status==='Cerrado') return;
     // Filtros de OF y Pedido
@@ -17610,6 +17627,8 @@ async function ftRptLoad() {
   if(contenido) contenido.style.display='none';
   try {
     var empty=function(){return{value:[]};};
+    // Asegurar el conjunto archivado-activo (OF_Cerrada=True) para sumarlo al 100% en Reportes/Tablero.
+    try{ if(typeof _ftCargarArchActivas==='function') await _ftCargarArchActivas(); }catch(_a){}
     var ofsR=await flowGet('FT_OrdenesFabricacion','',2000).catch(empty);
     _rptData.ofs=(ofsR.value||[]).map(function(i){
       var f=i.fields||{};
@@ -17630,6 +17649,17 @@ async function ftRptLoad() {
         fecha_inicio_real:f.Fecha_Inicio||'',fecha_fin_real:f.Fecha_Fin||'',pauseReason:f.PauseReason||'',
         qty_total:parseInt(f.Qty_Total||0)||0,qty_ok:parseInt(f.Qty_OK||0)||0,secuencia:parseInt(f.Secuencia||0)||0};
     });
+    // Sumar el conjunto archivado-activo (OF_Cerrada=True, aún no Cerrado) al 100%.
+    (DB.archOFs||[]).forEach(function(a){
+      _rptData.ofs.push({id:'arch_'+a.of_sap, of_sap:a.of_sap, pedido:a.pedido, cliente:a.cliente, articulo:a.articulo,
+        descripcion:a.descripcion, cantidad:a.cantidad||0, status:'Finalizada',
+        fecha_prog:a.fecha_prog||'', fecha_entrega:a.fecha_entrega||'', prioridad:a.prioridad||'Normal', _arch:true});
+    });
+    (DB.archActiveOFs||[]).forEach(function(a){ (a.ops||[]).forEach(function(op){
+      _rptData.ops.push({of_sap:a.of_sap, op_id:op.id, nombre:op.nombre, estacion:op.estacion, tecnico:op.tecnico,
+        ayudantes:op.ayudantes, status:op.status, fecha_inicio_real:op.fecha_inicio_real, fecha_fin_real:op.fecha_fin_real,
+        pauseReason:'', qty_total:op.qty_total, qty_ok:op.qty_ok, secuencia:op.secuencia});
+    }); });
     _rptData.loaded=true;
     var estacionesUnicas={};
     _rptData.ops.forEach(function(op){if(op.estacion) estacionesUnicas[op.estacion]=true;});
@@ -19535,6 +19565,74 @@ window.addEventListener('beforeunload', function(e){
       alert('Pedido '+ped+': OFs archivadas marcadas como Cerrado.\nSe recargará la página.');
       try{ location.reload(); }catch(e){}
     }catch(e){ hideLoadingModal(); _stat('Error: '+e.message,'var(--red)'); alert('Error: '+e.message); }
+  };
+
+  // ══════════════════════════════════════════════════════════════════
+  // CONJUNTO "ARCHIVADO-ACTIVO": OFs con OF_Cerrada=True aún NO Cerradas.
+  // Se cargan UNA vez (TTL 5 min; no en el auto-refresh) en DB.archOFs / DB.archActiveOFs.
+  // Las vistas Programación, Reportes, Tablero e Historial(técnicos) las SUMAN al 100%.
+  // Tiempo Real, Flujos y "completados recientes" NO las leen (viven en un store aparte).
+  // Fail-safe: si falla o está vacío, las vistas se comportan igual que antes.
+  // ══════════════════════════════════════════════════════════════════
+  try{ if(window.DB){ DB.archOFs=DB.archOFs||[]; DB.archActiveOFs=DB.archActiveOFs||[]; } }catch(e){}
+  function _mapArchOp(o, itemId){
+    return {
+      id: o.Op_ID||o.op_id||('op_'+itemId), nombre:o.Nombre||o.Title||'', estacion:o.Estacion||'', tipo:o.Tipo||'Secuencial',
+      tecnico:o.Tecnico||'',
+      ayudantes:(o.Ayudantes_JSON||o.Ayudantes||'')?(o.Ayudantes_JSON||o.Ayudantes||'').split(',').map(function(s){return s.trim();}).filter(Boolean):[],
+      status:o.Status||'done', inicio:o.Inicio||'', fin:o.Fin||'',
+      fecha_inicio_real:o.Fecha_Inicio||'', fecha_fin_real:o.Fecha_Fin||'',
+      mins:parseInt(o.Mins||0)||0, qty_total:parseInt(o.Qty_Total||1)||0, qty_ok:parseInt(o.Qty_OK||0)||0,
+      qty_def:parseInt(o.Qty_Def||0)||0, qty_rej:parseInt(o.Qty_Rej||0)||0, qty_chat:parseInt(o.Qty_Chat||0)||0,
+      qty_def_retrabajo:parseInt(o.Qty_Def_Retrabajo||0)||0, qty_def_chatarra:parseInt(o.Qty_Def_Chatarra||0)||0,
+      isRetrabajo:o.isRetrabajo===true, pauseReason:o.PauseReason||'', cola:0,
+      turnos:(function(){ try{var d=JSON.parse(o.TurnoData||'');if(d._turnosArray&&d.turnos)return d.turnos;if(d._turnoData)return [{turno:1,tecnico:d.tecnico||'',mins:d.mins||0,qty_ok:d.qty_ok||0,qty_def:d.qty_def||0,qty_rest:d.qty_rest||0,inicio:d.inicio||'',fin:d.fin||'',fecha:''}];}catch(e){}return []; })(),
+      secuencia:parseInt(o.Secuencia||0)||0, _spId:String(itemId||''), _arch:true
+    };
+  }
+  window._ftCargarArchActivas=async function(force){
+    try{
+      if(!window.DB){ return; }
+      if(!force && window._archAt && (Date.now()-window._archAt<300000) && Array.isArray(DB.archOFs)) return;
+      // 1) OFs archivadas con OF_Cerrada=True (filtro en servidor; fallback a lectura completa).
+      var ofItems=[];
+      try{
+        var sid=await getSiteId(); var token=await getToken();
+        var url='https://graph.microsoft.com/v1.0/sites/'+sid+'/lists/'+HIST_OF+'/items?$expand=fields&$top=2000&$filter='+encodeURIComponent('fields/OF_Cerrada eq true');
+        var guard=0;
+        while(url && guard<50){ guard++;
+          var res=await fetch(url,{headers:{Authorization:'Bearer '+token,'Prefer':'HonorNonIndexedQueriesWarningMayFailRandomly'}});
+          if(!res.ok) throw new Error('HTTP '+res.status);
+          var d=await res.json(); (d.value||[]).forEach(function(it){ ofItems.push({id:String(it.id),fields:it.fields||{}}); });
+          url=d['@odata.nextLink']||null;
+        }
+      }catch(ef){
+        var all=await flowGet(HIST_OF,'',100000); ofItems=((all&&all.value)||[]).filter(function(it){ return _ofCerradaTrue(it.fields); });
+      }
+      // Excluir las que ya pasaron a Cerrado.
+      ofItems=ofItems.filter(function(it){ return String(it.fields.Status||'').toLowerCase()!=='cerrado'; });
+      var saps=ofItems.map(function(it){ return _ofSap(it.fields); }).filter(Boolean);
+      // 2) Operaciones de esas OFs (solo las necesarias).
+      var opsByOF={};
+      if(saps.length){
+        var opsR=await ftLeerPorOFs(HIST_OPS, saps, 20000);
+        (((opsR&&opsR.value)||[])).forEach(function(it){ var s=_ofSap(it.fields); if(s)(opsByOF[s]=opsByOF[s]||[]).push(it); });
+      }
+      var archOFs=[], archAofs=[];
+      ofItems.forEach(function(it){
+        var f=it.fields||{}; var sap=_ofSap(f); if(!sap) return;
+        archOFs.push({ of_sap:sap, articulo:f.Numero_Articulo||'', descripcion:f.Descripcion_Articulo||'',
+          pedido:f.Numero_Pedido||f.Pedido||'', cliente:f.Cliente||'', prioridad:(f.Prioridad||'Normal').toLowerCase(),
+          cantidad:parseFloat(String(f.Cantidad||'').replace(',','.'))||0, programadoHoy:false,
+          status:f.Status||'', fecha_prog:(f.Fecha_Programacion||'').split('T')[0], fecha_entrega:(f.Fecha_Entrega||'').split('T')[0],
+          ofCerrada:true, _arch:true });
+        var ops=(opsByOF[sap]||[]).sort(function(a,b){ return (parseInt(a.fields.Secuencia)||0)-(parseInt(b.fields.Secuencia)||0); })
+          .map(function(oi){ return _mapArchOp(oi.fields, oi.id); });
+        archAofs.push({ of_sap:sap, pedido:f.Numero_Pedido||f.Pedido||'', cliente:f.Cliente||'', articulo:f.Numero_Articulo||'', _arch:true, ops:ops });
+      });
+      DB.archOFs=archOFs; DB.archActiveOFs=archAofs; window._archAt=Date.now();
+      console.log('[Archivo] Archivadas-activas:', archOFs.length, 'OFs,', archAofs.reduce(function(s,a){return s+a.ops.length;},0), 'ops');
+    }catch(e){ console.warn('[Archivo] _ftCargarArchActivas:', e.message); if(window.DB){ DB.archOFs=DB.archOFs||[]; DB.archActiveOFs=DB.archActiveOFs||[]; } }
   };
 
   // ── Panel admin dentro de Historial & KPIs ──

@@ -19386,5 +19386,143 @@ window.addEventListener('beforeunload', function(e){
   }
 });
 </script>
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   ARCHIVO DE PRODUCCIÓN  (producción ⇄ histórico)  — Herramienta ADMIN
+   Mueve OFs Cerradas/Canceladas a FT_OrdenesFabricacion_Hist / FT_Operaciones_Hist
+   para mantener chicas las listas de producción (menos throttling 429).
+   NO toca los handlers de cerrar/finalizar/cancelar. Reportes y Tablero ya
+   excluyen esos estados, así que no cambian. Patrón seguro:
+   crear en destino → verificar (sin throw) → borrar del origen (nunca se pierde nada).
+   ═══════════════════════════════════════════════════════════════════ */
+(function(){
+  var HIST_OF='FT_OrdenesFabricacion_Hist', HIST_OPS='FT_Operaciones_Hist';
+  var PROD_OF='FT_OrdenesFabricacion',      PROD_OPS='FT_Operaciones';
+  var LIMITE_POR_CORRIDA=200; // tope por click: corridas finitas, seguras de interrumpir
+
+  function _esAdmin(){ try{ return !!(state&&state.currentUser&&state.currentUser.esAdmin); }catch(e){ return false; } }
+  function _ofSap(f){ return String((f&&(f.OF_SAP||f.Title))||'').trim(); }
+  function _esTerminal(f){ var s=String((f&&f.Status)||'').toLowerCase(); return s==='cerrado'||s==='cerrada'||s==='pedido cancelado'; }
+  var _SYS=['@odata.etag','id','ID','ContentType','ContentTypeId','Attachments','Edit','LinkTitle','LinkTitleNoMenu','ItemChildCount','FolderChildCount','_UIVersionString','Author','Editor','AuthorLookupId','EditorLookupId','AppAuthor','AppEditor','Created','Modified','_ComplianceFlags','_ComplianceTag','_ComplianceTagWrittenTime','_ComplianceTagUserId','Order'];
+  function _camposLimpios(f){ var o={}; Object.keys(f||{}).forEach(function(k){ if(_SYS.indexOf(k)>=0) return; if(k.charAt(0)==='@') return; if(/LookupId$/.test(k)) return; var v=f[k]; if(v===null||v===undefined) return; o[k]=v; }); return o; }
+  function _prog(m){ try{ var el=document.getElementById('modal-cargando-msg'); if(el) el.textContent=m; }catch(e){} }
+  function _stat(m,c){ try{ var el=document.getElementById('ft-arch-status'); if(el){ el.textContent=m; el.style.color=c||'var(--dim)'; } }catch(e){} }
+  async function _leerTodo(lista){ var r=await flowGet(lista,'',100000); return (r&&r.value)||[]; }
+
+  // ── Barrido + migración: archivar OFs Cerradas/Canceladas ──
+  window.ftArchivarCerradasAll=async function(){
+    if(!_esAdmin()){ alert('Solo administradores pueden archivar.'); return; }
+    if(!confirm('¿Archivar las OFs Cerradas y Canceladas a las listas de archivo (_Hist)?\n\nSe mueven de producción al histórico. Se procesan hasta '+LIMITE_POR_CORRIDA+' por corrida; si quedan más, vuelve a presionar.\nHazlo preferentemente en horario de baja actividad.')) return;
+    if(typeof showLoadingModal==='function') showLoadingModal('Archivando','Leyendo producción…');
+    var movidas=0, opsMovidas=0, yaEstaban=0, fallidas=0, restantes=0;
+    try{
+      var prodOFs=await _leerTodo(PROD_OF);
+      var terminales=prodOFs.filter(function(it){ return _esTerminal(it.fields); });
+      if(!terminales.length){ hideLoadingModal(); alert('No hay OFs cerradas/canceladas por archivar. Producción ya está limpia.'); return; }
+      restantes=Math.max(0, terminales.length-LIMITE_POR_CORRIDA);
+      terminales=terminales.slice(0,LIMITE_POR_CORRIDA);
+      _prog('Leyendo operaciones y archivo…');
+      var prodOps=await _leerTodo(PROD_OPS);
+      var opsPorOF={}; prodOps.forEach(function(it){ var s=_ofSap(it.fields); if(s)(opsPorOF[s]=opsPorOF[s]||[]).push(it); });
+      var histOFset={}; (await _leerTodo(HIST_OF)).forEach(function(it){ var s=_ofSap(it.fields); if(s)histOFset[s]=1; });
+      var histOpset={}; (await _leerTodo(HIST_OPS)).forEach(function(it){ var f=it.fields||{}; histOpset[_ofSap(f)+'||'+String(f.Op_ID||'')]=1; });
+
+      for(var i=0;i<terminales.length;i++){
+        var ofIt=terminales[i]; var sap=_ofSap(ofIt.fields);
+        _prog('Archivando '+(i+1)+' de '+terminales.length+'   (OF '+sap+')\nMovidas: '+movidas+'  ·  fallidas: '+fallidas);
+        try{
+          var creoOF=false;
+          if(!histOFset[sap]){ await spEscribir(HIST_OF, _camposLimpios(ofIt.fields), null); histOFset[sap]=1; creoOF=true; }
+          else if(i<0){} // ya estaba
+          var ops=opsPorOF[sap]||[];
+          var todasOk=true;
+          for(var j=0;j<ops.length;j++){
+            var opf=ops[j].fields; var key=sap+'||'+String(opf.Op_ID||'');
+            if(!histOpset[key]){
+              try{ await spEscribir(HIST_OPS, _camposLimpios(opf), null); histOpset[key]=1; opsMovidas++; }
+              catch(eo){ todasOk=false; console.warn('[Archivar] op '+key+': '+eo.message); }
+            }
+          }
+          if(todasOk && histOFset[sap]){
+            for(var k=0;k<ops.length;k++){ if(ops[k].id){ try{ await spEscribir(PROD_OPS,{_delete:true}, parseInt(ops[k].id)); }catch(ed){} } }
+            if(ofIt.id){ await spEscribir(PROD_OF,{_delete:true}, parseInt(ofIt.id)); }
+            movidas++; if(!creoOF) yaEstaban++;
+          } else { fallidas++; }
+        }catch(eof){ fallidas++; console.warn('[Archivar] OF '+sap+': '+eof.message); }
+      }
+      hideLoadingModal();
+      var msg='Archivado terminado.\n\nOFs movidas al histórico: '+movidas+'\nOperaciones movidas: '+opsMovidas+'\nFallidas (siguen en producción): '+fallidas;
+      if(restantes>0) msg+='\n\nQuedan ~'+restantes+' OFs por archivar: vuelve a presionar el botón para continuar.';
+      msg+='\n\nSe recargará la página para refrescar.';
+      alert(msg);
+      try{ location.reload(); }catch(e){}
+    }catch(e){
+      hideLoadingModal();
+      alert('Error durante el archivado: '+e.message+'\n\nNo se perdieron datos: el borrado solo ocurre tras copiar al histórico.');
+    }
+  };
+
+  // ── Reabrir una OF archivada: histórico → producción (Sin programar) ──
+  window.ftReabrirDesdeArchivo=async function(){
+    if(!_esAdmin()){ alert('Solo administradores.'); return; }
+    var inp=document.getElementById('ft-arch-reabrir-of');
+    var sap=inp?String(inp.value||'').trim():'';
+    if(!sap){ _stat('Escribe el número de OF.','var(--red)'); return; }
+    if(!confirm('¿Reabrir la OF '+sap+' desde el archivo y regresarla a producción como "Sin programar"?')) return;
+    if(typeof showLoadingModal==='function') showLoadingModal('Reabriendo OF '+sap,'Buscando en el archivo…');
+    try{
+      var hOF=await ftLeerPorOFs(HIST_OF,[sap],5000);
+      var ofIt=(hOF.value||[]).find(function(it){ return _ofSap(it.fields)===sap; });
+      if(!ofIt){ hideLoadingModal(); _stat('No se encontró la OF '+sap+' en el archivo.','var(--red)'); alert('La OF '+sap+' no está en el archivo (_Hist).'); return; }
+      var hOps=await ftLeerPorOFs(HIST_OPS,[sap],15000);
+      var ops=(hOps.value||[]).filter(function(it){ return _ofSap(it.fields)===sap; });
+      var ofFields=_camposLimpios(ofIt.fields); ofFields.Status='Sin programar'; ofFields.Programado_Hoy=false; ofFields.OF_Cerrada=false;
+      await spEscribir(PROD_OF, ofFields, null);
+      for(var j=0;j<ops.length;j++){
+        var opf=_camposLimpios(ops[j].fields);
+        var st=String(opf.Status||'').toLowerCase();
+        if(st==='omitida'||st==='cancelled') opf.Status='pending';
+        await spEscribir(PROD_OPS, opf, null);
+      }
+      for(var k=0;k<ops.length;k++){ if(ops[k].id){ try{ await spEscribir(HIST_OPS,{_delete:true}, parseInt(ops[k].id)); }catch(e){} } }
+      if(ofIt.id){ try{ await spEscribir(HIST_OF,{_delete:true}, parseInt(ofIt.id)); }catch(e){} }
+      hideLoadingModal();
+      alert('OF '+sap+' reabierta y regresada a producción como "Sin programar".\nSe recargará la página.');
+      try{ location.reload(); }catch(e){}
+    }catch(e){
+      hideLoadingModal(); _stat('Error: '+e.message,'var(--red)'); alert('Error al reabrir: '+e.message);
+    }
+  };
+
+  // ── Panel admin dentro de Historial & KPIs ──
+  function _inyectarPanel(){
+    try{
+      if(!_esAdmin()) return;
+      var pg=document.getElementById('coord-page-historial');
+      if(!pg || document.getElementById('ft-archivo-admin')) return;
+      var card=document.createElement('div');
+      card.id='ft-archivo-admin'; card.className='card';
+      card.style.cssText='background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px;';
+      card.innerHTML='<div style="font-size:.85rem;font-weight:700;margin-bottom:6px;">🗄️ Archivo de producción <span style="font-weight:400;color:var(--dim);font-size:.72rem;">(solo admin)</span></div>'+
+        '<div style="font-size:.74rem;color:var(--dim);margin-bottom:10px;line-height:1.5;">Mueve las OFs <b>Cerradas</b> y <b>Canceladas</b> a las listas de archivo para aligerar producción (menos throttling). Reportes y Tablero no cambian. Córrelo en horario de baja actividad.</div>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">'+
+          '<button onclick="ftArchivarCerradasAll()" style="background:rgba(31,111,235,.12);border:1px solid rgba(31,111,235,.3);border-radius:6px;padding:6px 14px;font-size:.76rem;cursor:pointer;color:var(--accent-l);font-weight:600;">🗄️ Archivar cerradas/canceladas</button>'+
+          '<span style="color:var(--border);">|</span>'+
+          '<input id="ft-arch-reabrir-of" placeholder="OF #" style="width:120px;padding:5px 8px;font-size:.76rem;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);">'+
+          '<button onclick="ftReabrirDesdeArchivo()" style="background:rgba(46,160,67,.12);border:1px solid rgba(46,160,67,.3);border-radius:6px;padding:6px 14px;font-size:.76rem;cursor:pointer;color:var(--green);font-weight:600;">↩ Reabrir OF archivada</button>'+
+        '</div>'+
+        '<div id="ft-arch-status" style="font-size:.72rem;color:var(--dim);margin-top:8px;"></div>';
+      var ref=(pg.children&&pg.children.length>1)?pg.children[1]:null;
+      pg.insertBefore(card, ref);
+    }catch(e){ console.warn('[Archivo] panel:',e.message); }
+  }
+  if(document.readyState!=='loading') setTimeout(_inyectarPanel,1500);
+  else document.addEventListener('DOMContentLoaded', function(){ setTimeout(_inyectarPanel,1500); });
+  document.addEventListener('click', function(ev){
+    try{ var oc=ev.target&&(''+ev.target.getAttribute('onclick')); if(oc && oc.indexOf("showCoordPage('historial')")>=0) setTimeout(_inyectarPanel,300); }catch(e){}
+  }, true);
+})();
+</script>
+
 </body>
 </html>

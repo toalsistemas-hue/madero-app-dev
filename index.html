@@ -17623,8 +17623,12 @@ async function ftRptLoad() {
   _rptData.loading=true;
   var loading=document.getElementById('rpt-loading');
   var contenido=document.getElementById('rpt-contenido');
-  if(loading){loading.style.display='block';loading.innerHTML='⏳ Cargando datos...';}
-  if(contenido) contenido.style.display='none';
+  // Solo mostrar "Cargando datos" en la PRIMERA carga. En refrescos de fondo (auto/tablero)
+  // dejamos el contenido visible para evitar el parpadeo intermitente.
+  if(!_rptData.loaded){
+    if(loading){loading.style.display='block';loading.innerHTML='⏳ Cargando datos...';}
+    if(contenido) contenido.style.display='none';
+  }
   try {
     var empty=function(){return{value:[]};};
     // Asegurar el conjunto archivado-activo (OF_Cerrada=True) para sumarlo al 100% en Reportes/Tablero.
@@ -19594,23 +19598,13 @@ window.addEventListener('beforeunload', function(e){
     try{
       if(!window.DB){ return; }
       if(!force && window._archAt && (Date.now()-window._archAt<300000) && Array.isArray(DB.archOFs)) return;
-      // 1) OFs archivadas con OF_Cerrada=True (filtro en servidor; fallback a lectura completa).
-      var ofItems=[];
-      try{
-        var sid=await getSiteId(); var token=await getToken();
-        var url='https://graph.microsoft.com/v1.0/sites/'+sid+'/lists/'+HIST_OF+'/items?$expand=fields&$top=2000&$filter='+encodeURIComponent('fields/OF_Cerrada eq true');
-        var guard=0;
-        while(url && guard<50){ guard++;
-          var res=await fetch(url,{headers:{Authorization:'Bearer '+token,'Prefer':'HonorNonIndexedQueriesWarningMayFailRandomly'}});
-          if(!res.ok) throw new Error('HTTP '+res.status);
-          var d=await res.json(); (d.value||[]).forEach(function(it){ ofItems.push({id:String(it.id),fields:it.fields||{}}); });
-          url=d['@odata.nextLink']||null;
-        }
-      }catch(ef){
-        var all=await flowGet(HIST_OF,'',100000); ofItems=((all&&all.value)||[]).filter(function(it){ return _ofCerradaTrue(it.fields); });
-      }
-      // Excluir las que ya pasaron a Cerrado.
-      ofItems=ofItems.filter(function(it){ return String(it.fields.Status||'').toLowerCase()!=='cerrado'; });
+      // 1) OFs archivadas con OF_Cerrada=True aún NO Cerradas. Leemos el archivo (lista de OFs,
+      //    liviana vs. operaciones) y filtramos en memoria — confiable con columnas Sí/No.
+      var all=await flowGet(HIST_OF,'',100000);
+      var ofItems=((all&&all.value)||[]).filter(function(it){
+        return _ofCerradaTrue(it.fields) && String(it.fields.Status||'').toLowerCase()!=='cerrado';
+      });
+      console.log('[Archivo] _Hist total:', ((all&&all.value)||[]).length, '| archivadas-activas (OF_Cerrada=True, no Cerrado):', ofItems.length);
       var saps=ofItems.map(function(it){ return _ofSap(it.fields); }).filter(Boolean);
       // 2) Operaciones de esas OFs (solo las necesarias).
       var opsByOF={};

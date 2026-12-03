@@ -15209,6 +15209,8 @@ async function cerrarPedido(pedido){
           if(item) await spEscribir('FT_OrdenesFabricacion',{Status:'Cerrado',Programado_Hoy:false,OF_Cerrada:false}, item.id);
           ftBorrarColaDeOF(of.of_sap);   // purga la cola de cada OF del pedido cerrado
         }
+        // OFs de este pedido que ya estaban archivadas (OF_Cerrada=True): marcarlas Cerrado en el archivo.
+        if(typeof ftCerrarArchivadasDePedido==='function') await ftCerrarArchivadasDePedido(pedido);
       } catch(e){ console.warn('SP cerrarPedido:', e.message); }
     }
   );
@@ -19403,6 +19405,11 @@ window.addEventListener('beforeunload', function(e){
   function _esAdmin(){ try{ return !!(state&&state.currentUser&&state.currentUser.esAdmin); }catch(e){ return false; } }
   function _ofSap(f){ return String((f&&(f.OF_SAP||f.Title))||'').trim(); }
   function _esTerminal(f){ var s=String((f&&f.Status)||'').toLowerCase(); return s==='cerrado'||s==='cerrada'||s==='pedido cancelado'; }
+  function _ofCerradaTrue(f){ var v=f&&f.OF_Cerrada; var s=String(v==null?'':v).toLowerCase(); return v===true||s==='true'||s==='si'||s==='sí'||s==='1'; }
+  // Se archiva si: estado terminal (Cerrado/Cerrada/Pedido Cancelado) O está marcada OF_Cerrada=True
+  // (las "🔒 OF Cerradas" de Tiempo Real: listas a nivel OF aunque el pedido aún no se confirme).
+  function _debeArchivar(f){ return _esTerminal(f) || _ofCerradaTrue(f); }
+  function _pedidoDe(f){ return String((f&&(f.Numero_Pedido||f.Pedido))||'').trim(); }
   var _SYS=['@odata.etag','id','ID','ContentType','ContentTypeId','Attachments','Edit','LinkTitle','LinkTitleNoMenu','ItemChildCount','FolderChildCount','_UIVersionString','Author','Editor','AuthorLookupId','EditorLookupId','AppAuthor','AppEditor','Created','Modified','_ComplianceFlags','_ComplianceTag','_ComplianceTagWrittenTime','_ComplianceTagUserId','Order'];
   function _camposLimpios(f){ var o={}; Object.keys(f||{}).forEach(function(k){ if(_SYS.indexOf(k)>=0) return; if(k.charAt(0)==='@') return; if(/LookupId$/.test(k)) return; var v=f[k]; if(v===null||v===undefined) return; o[k]=v; }); return o; }
   function _prog(m){ try{ var el=document.getElementById('modal-cargando-msg'); if(el) el.textContent=m; }catch(e){} }
@@ -19417,8 +19424,8 @@ window.addEventListener('beforeunload', function(e){
     var movidas=0, opsMovidas=0, yaEstaban=0, fallidas=0, restantes=0;
     try{
       var prodOFs=await _leerTodo(PROD_OF);
-      var terminales=prodOFs.filter(function(it){ return _esTerminal(it.fields); });
-      if(!terminales.length){ hideLoadingModal(); alert('No hay OFs cerradas/canceladas por archivar. Producción ya está limpia.'); return; }
+      var terminales=prodOFs.filter(function(it){ return _debeArchivar(it.fields); });
+      if(!terminales.length){ hideLoadingModal(); alert('No hay OFs por archivar (ni cerradas/canceladas ni marcadas OF_Cerrada). Producción ya está limpia.'); return; }
       restantes=Math.max(0, terminales.length-LIMITE_POR_CORRIDA);
       terminales=terminales.slice(0,LIMITE_POR_CORRIDA);
       _prog('Leyendo operaciones y archivo…');
@@ -19494,6 +19501,42 @@ window.addEventListener('beforeunload', function(e){
     }
   };
 
+  // ── Al confirmar el cierre de un pedido: marcar Cerrado en el ARCHIVO las OFs de ese
+  //    pedido que ya se habían archivado por OF_Cerrada=True (sin estatus Cerrado todavía). ──
+  window.ftCerrarArchivadasDePedido=async function(pedido){
+    try{
+      var ped=String(pedido||'').trim(); if(!ped) return;
+      var r=await flowGet(HIST_OF,'',100000);
+      var items=((r&&r.value)||[]).filter(function(it){
+        var f=it.fields||{};
+        return _pedidoDe(f)===ped && String(f.Status||'').toLowerCase()!=='cerrado';
+      });
+      for(var i=0;i<items.length;i++){
+        try{ await spEscribir(HIST_OF, {Status:'Cerrado', OF_Cerrada:false}, parseInt(items[i].id)); }
+        catch(e){ console.warn('[Archivo] cerrar archivada OF '+_ofSap(items[i].fields)+':', e.message); }
+      }
+      if(items.length) console.log('[Archivo] Pedido '+ped+': '+items.length+' OF(s) archivada(s) marcada(s) como Cerrado.');
+    }catch(e){ console.warn('[Archivo] ftCerrarArchivadasDePedido:', e.message); }
+  };
+
+  // ── Cerrar un pedido cuyas OFs ya están TODAS archivadas (no aparece en Seguimiento) ──
+  window.ftCerrarPedidoArchivadoUI=async function(){
+    if(!_esAdmin()){ alert('Solo administradores.'); return; }
+    var inp=document.getElementById('ft-arch-cerrar-ped');
+    var ped=inp?String(inp.value||'').trim():'';
+    if(!ped){ _stat('Escribe el número de pedido.','var(--red)'); return; }
+    if(!confirm('¿Marcar como CERRADO en el archivo todas las OFs del pedido '+ped+'?')) return;
+    if(typeof showLoadingModal==='function') showLoadingModal('Cerrando pedido '+ped,'Actualizando archivo…');
+    try{
+      await ftCerrarArchivadasDePedido(ped);
+      // Registrar el pedido como cerrado localmente (coherencia con la vista).
+      try{ var k='madero_pedidos_cerrados'; var c=JSON.parse(localStorage.getItem(k)||'[]'); if(c.indexOf(ped)<0){ c.push(ped); localStorage.setItem(k, JSON.stringify(c)); } }catch(e){}
+      hideLoadingModal();
+      alert('Pedido '+ped+': OFs archivadas marcadas como Cerrado.\nSe recargará la página.');
+      try{ location.reload(); }catch(e){}
+    }catch(e){ hideLoadingModal(); _stat('Error: '+e.message,'var(--red)'); alert('Error: '+e.message); }
+  };
+
   // ── Panel admin dentro de Historial & KPIs ──
   function _inyectarPanel(){
     try{
@@ -19510,6 +19553,11 @@ window.addEventListener('beforeunload', function(e){
           '<span style="color:var(--border);">|</span>'+
           '<input id="ft-arch-reabrir-of" placeholder="OF #" style="width:120px;padding:5px 8px;font-size:.76rem;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);">'+
           '<button onclick="ftReabrirDesdeArchivo()" style="background:rgba(46,160,67,.12);border:1px solid rgba(46,160,67,.3);border-radius:6px;padding:6px 14px;font-size:.76rem;cursor:pointer;color:var(--green);font-weight:600;">↩ Reabrir OF archivada</button>'+
+        '</div>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">'+
+          '<span style="font-size:.72rem;color:var(--dim);">Pedido totalmente archivado:</span>'+
+          '<input id="ft-arch-cerrar-ped" placeholder="Pedido #" style="width:130px;padding:5px 8px;font-size:.76rem;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);">'+
+          '<button onclick="ftCerrarPedidoArchivadoUI()" style="background:rgba(212,160,23,.14);border:1px solid rgba(212,160,23,.3);border-radius:6px;padding:6px 14px;font-size:.76rem;cursor:pointer;color:var(--yellow);font-weight:600;">✅ Cerrar pedido archivado</button>'+
         '</div>'+
         '<div id="ft-arch-status" style="font-size:.72rem;color:var(--dim);margin-top:8px;"></div>';
       var ref=(pg.children&&pg.children.length>1)?pg.children[1]:null;

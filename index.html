@@ -17630,21 +17630,27 @@ async function ftRptLoad() {
     if(contenido) contenido.style.display='none';
   }
   try {
-    var empty=function(){return{value:[]};};
+    var empty=function(){return{value:[], _err:true};};
     // Asegurar el conjunto archivado-activo (OF_Cerrada=True) para sumarlo al 100% en Reportes/Tablero.
     try{ if(typeof _ftCargarArchActivas==='function') await _ftCargarArchActivas(); }catch(_a){}
+    var _preservar=function(){ _rptData.loading=false; try{ ftRptRender(); }catch(e){} };
     var ofsR=await flowGet('FT_OrdenesFabricacion','',2000).catch(empty);
-    _rptData.ofs=(ofsR.value||[]).map(function(i){
+    // Si la lectura de producción falló y YA teníamos datos, NO vaciar: conservar lo anterior (evita el parpadeo "Sin órdenes").
+    if(ofsR && ofsR._err && _rptData.loaded){ _preservar(); return; }
+    var _newOfs=(ofsR.value||[]).map(function(i){
       var f=i.fields||{};
       return{id:i.id,of_sap:f.OF_SAP||f.Title||'',pedido:f.Numero_Pedido||f.Pedido||'',cliente:f.Cliente||'',
         articulo:f.Numero_Articulo||'',
         descripcion:f.Descripcion_Articulo||'',cantidad:parseFloat(String(f.Cantidad||'').replace(',','.'))||0,status:f.Status||'Sin programar',
         fecha_prog:(f.Fecha_Programacion||'').split('T')[0],fecha_entrega:(f.Fecha_Entrega||'').split('T')[0],prioridad:f.Prioridad||'Normal'};
     }).filter(function(of){var s=(of.status||'').toLowerCase();return s!=='cerrado'&&s!=='pedido cancelado'&&s!=='cerrada';});
+    // Producción vacía inesperada (antes había datos de producción) → conservar lo anterior.
+    if(_newOfs.length===0 && _rptData.loaded && (_rptData.ofs||[]).some(function(o){return !o._arch;})){ _preservar(); return; }
     // OPTIMIZADO: traer operaciones SOLO de las OFs no cerradas que se mostrarán en el reporte.
-    var _rptSaps=_rptData.ofs.map(function(o){return o.of_sap;}).filter(Boolean);
+    var _rptSaps=_newOfs.map(function(o){return o.of_sap;}).filter(Boolean);
     var opsR=_rptSaps.length ? await ftLeerPorOFs('FT_Operaciones', _rptSaps, 15000).catch(empty) : {value:[]};
-    _rptData.ops=(opsR.value||[]).map(function(i){
+    if(opsR && opsR._err && _rptData.loaded){ _preservar(); return; }
+    var _newOps=(opsR.value||[]).map(function(i){
       var f=i.fields||{};
       var ayRaw=f.Ayudantes_JSON||f.Ayudantes||'';
       var ayudantes=ayRaw?ayRaw.split(',').map(function(s){return s.trim();}).filter(Boolean):[];
@@ -17653,7 +17659,8 @@ async function ftRptLoad() {
         fecha_inicio_real:f.Fecha_Inicio||'',fecha_fin_real:f.Fecha_Fin||'',pauseReason:f.PauseReason||'',
         qty_total:parseInt(f.Qty_Total||0)||0,qty_ok:parseInt(f.Qty_OK||0)||0,secuencia:parseInt(f.Secuencia||0)||0};
     });
-    // Sumar el conjunto archivado-activo (OF_Cerrada=True, aún no Cerrado) al 100%.
+    // Commit (lecturas OK) + sumar el conjunto archivado-activo (OF_Cerrada=True) al 100%.
+    _rptData.ofs=_newOfs; _rptData.ops=_newOps;
     (DB.archOFs||[]).forEach(function(a){
       _rptData.ofs.push({id:'arch_'+a.of_sap, of_sap:a.of_sap, pedido:a.pedido, cliente:a.cliente, articulo:a.articulo,
         descripcion:a.descripcion, cantidad:a.cantidad||0, status:'Finalizada',

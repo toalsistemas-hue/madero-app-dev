@@ -19516,7 +19516,7 @@ window.addEventListener('beforeunload', function(e){
     var inp=document.getElementById('ft-arch-reabrir-of');
     var sap=inp?String(inp.value||'').trim():'';
     if(!sap){ _stat('Escribe el número de OF.','var(--red)'); return; }
-    if(!confirm('¿Reabrir la OF '+sap+' desde el archivo y regresarla a producción como "Sin programar"?')) return;
+    if(!confirm('¿Reabrir la OF '+sap+' desde el archivo y regresarla a producción como "En Fabricacion" (programada)?')) return;
     if(typeof showLoadingModal==='function') showLoadingModal('Reabriendo OF '+sap,'Buscando en el archivo…');
     try{
       var hOF=await ftLeerPorOFs(HIST_OF,[sap],5000);
@@ -19524,18 +19524,19 @@ window.addEventListener('beforeunload', function(e){
       if(!ofIt){ hideLoadingModal(); _stat('No se encontró la OF '+sap+' en el archivo.','var(--red)'); alert('La OF '+sap+' no está en el archivo (_Hist).'); return; }
       var hOps=await ftLeerPorOFs(HIST_OPS,[sap],15000);
       var ops=(hOps.value||[]).filter(function(it){ return _ofSap(it.fields)===sap; });
-      var ofFields=_camposLimpios(ofIt.fields); ofFields.Status='Sin programar'; ofFields.Programado_Hoy=false; ofFields.OF_Cerrada=false;
+      // Regresa a producción como "En Fabricacion" y programada; OF_Cerrada=False.
+      var ofFields=_camposLimpios(ofIt.fields); ofFields.Status='En Fabricacion'; ofFields.Programado_Hoy=true; ofFields.OF_Cerrada=false;
       await spEscribir(PROD_OF, ofFields, null);
       for(var j=0;j<ops.length;j++){
         var opf=_camposLimpios(ops[j].fields);
-        var st=String(opf.Status||'').toLowerCase();
-        if(st==='omitida'||st==='cancelled') opf.Status='pending';
+        // 'done' se queda 'done'; 'omitida' vuelve a 'pending'; el resto sin cambios.
+        if(String(opf.Status||'').toLowerCase()==='omitida') opf.Status='pending';
         await spEscribir(PROD_OPS, opf, null);
       }
       for(var k=0;k<ops.length;k++){ if(ops[k].id){ try{ await spEscribir(HIST_OPS,{_delete:true}, parseInt(ops[k].id)); }catch(e){} } }
       if(ofIt.id){ try{ await spEscribir(HIST_OF,{_delete:true}, parseInt(ofIt.id)); }catch(e){} }
       hideLoadingModal();
-      alert('OF '+sap+' reabierta y regresada a producción como "Sin programar".\nSe recargará la página.');
+      alert('OF '+sap+' reabierta y regresada a producción como "En Fabricacion" (programada).\nSe recargará la página.');
       try{ location.reload(); }catch(e){}
     }catch(e){
       hideLoadingModal(); _stat('Error: '+e.message,'var(--red)'); alert('Error al reabrir: '+e.message);

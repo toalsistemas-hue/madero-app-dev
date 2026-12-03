@@ -19521,7 +19521,13 @@ window.addEventListener('beforeunload', function(e){
     try{
       // En las OFs del archivo, OF_SAP puede venir vacío (el número está en Title). Por eso
       // buscamos leyendo el archivo y filtrando por OF_SAP || Title en memoria (no por filtro de servidor).
-      var hOF=await flowGet(HIST_OF,'',100000);
+      // Reintentos ante 429/503 (throttling del tenant): hasta 6 intentos con espera.
+      var hOF=null, _rerr=null;
+      for(var _rt=0; _rt<6; _rt++){
+        try{ hOF=await flowGet(HIST_OF,'',100000); _rerr=null; break; }
+        catch(e){ _rerr=e; var _m=String(e&&e.message||''); if(_m.indexOf('429')>=0||_m.indexOf('503')>=0){ var _el=document.getElementById('modal-cargando-msg'); if(_el) _el.textContent='Saturación momentánea, reintentando… ('+(_rt+1)+'/6)'; await new Promise(function(r){ setTimeout(r, 4000); }); continue; } throw e; }
+      }
+      if(_rerr){ hideLoadingModal(); _stat('Saturación momentánea (429). Intenta de nuevo en unos segundos.','var(--red)'); alert('Hay saturación momentánea del servidor (429). Espera unos segundos y vuelve a intentar.'); return; }
       var ofIt=((hOF&&hOF.value)||[]).find(function(it){ return _ofSap(it.fields)===sap; });
       if(!ofIt){ hideLoadingModal(); _stat('No se encontró la OF '+sap+' en el archivo.','var(--red)'); alert('La OF '+sap+' no está en el archivo (_Hist).'); return; }
       var hOps=await ftLeerPorOFs(HIST_OPS,[sap],15000);

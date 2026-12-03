@@ -19519,11 +19519,13 @@ window.addEventListener('beforeunload', function(e){
     if(!confirm('¿Reabrir la OF '+sap+' desde el archivo y regresarla a producción como "En Fabricacion" (programada)?')) return;
     if(typeof showLoadingModal==='function') showLoadingModal('Reabriendo OF '+sap,'Buscando en el archivo…');
     try{
-      var hOF=await ftLeerPorOFs(HIST_OF,[sap],5000);
-      var ofIt=(hOF.value||[]).find(function(it){ return _ofSap(it.fields)===sap; });
+      // En las OFs del archivo, OF_SAP puede venir vacío (el número está en Title). Por eso
+      // buscamos leyendo el archivo y filtrando por OF_SAP || Title en memoria (no por filtro de servidor).
+      var hOF=await flowGet(HIST_OF,'',100000);
+      var ofIt=((hOF&&hOF.value)||[]).find(function(it){ return _ofSap(it.fields)===sap; });
       if(!ofIt){ hideLoadingModal(); _stat('No se encontró la OF '+sap+' en el archivo.','var(--red)'); alert('La OF '+sap+' no está en el archivo (_Hist).'); return; }
       var hOps=await ftLeerPorOFs(HIST_OPS,[sap],15000);
-      var ops=(hOps.value||[]).filter(function(it){ return _ofSap(it.fields)===sap; });
+      var ops=((hOps&&hOps.value)||[]).filter(function(it){ return _ofSap(it.fields)===sap; });
       // Regresa a producción como "En Fabricacion" y programada; OF_Cerrada=False.
       var ofFields=_camposLimpios(ofIt.fields); ofFields.Status='En Fabricacion'; ofFields.Programado_Hoy=true; ofFields.OF_Cerrada=false;
       await spEscribir(PROD_OF, ofFields, null);

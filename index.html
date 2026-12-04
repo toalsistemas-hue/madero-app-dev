@@ -19535,10 +19535,15 @@ window.addEventListener('beforeunload', function(e){
       // Regresa a producción como "En Fabricacion" y programada; OF_Cerrada=False.
       var ofFields=_camposLimpios(ofIt.fields); ofFields.Status='En Fabricacion'; ofFields.Programado_Hoy=true; ofFields.OF_Cerrada=false;
       await spEscribir(PROD_OF, ofFields, null);
+      // Campos de ejecución/bandera a limpiar en las operaciones omitidas que vuelven a pendiente.
+      var _limpiarOmit=['Fecha_Inicio','Fecha_Fin','Inicio','Fin','Mins','Qty_OK','Qty_Def','Qty_Rej','Qty_Chat','Qty_Def_Retrabajo','Qty_Def_Chatarra','PauseReason','TurnoData','NeedsCal','ValCalNote','CalResult','CalComment','CalLineaComment','SupFinComment','AnalistaComment','OmitComment','Historial_Cambios'];
       for(var j=0;j<ops.length;j++){
         var opf=_camposLimpios(ops[j].fields);
-        // 'done' se queda 'done'; 'omitida' vuelve a 'pending'; el resto sin cambios.
-        if(String(opf.Status||'').toLowerCase()==='omitida') opf.Status='pending';
+        // 'done' se queda 'done' (conserva todo); 'omitida' vuelve a 'pending' y se limpia su ejecución; el resto sin cambios.
+        if(String(opf.Status||'').toLowerCase()==='omitida'){
+          opf.Status='pending';
+          _limpiarOmit.forEach(function(k){ if(k in opf) delete opf[k]; });
+        }
         await spEscribir(PROD_OPS, opf, null);
       }
       for(var k=0;k<ops.length;k++){ if(ops[k].id){ try{ await spEscribir(HIST_OPS,{_delete:true}, parseInt(ops[k].id)); }catch(e){} } }
